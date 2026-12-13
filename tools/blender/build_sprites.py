@@ -1,7 +1,7 @@
 """Construit les personnages du duel dans Blender et les rend en images (fond transparent).
 
 blender -b --factory-startup --python tools/blender/build_sprites.py -- <dossier de sortie> [noms...]
-Noms : hero, giant_rat, cave_wolf, stone_golem, ancient_golem (tous si aucun).
+Noms : voir MODELS en bas du fichier (tous si aucun).
 Rendu Cycles sur le processeur, caméra orthographique un peu plongeante, contour Freestyle.
 Les monstres regardent la caméra ; le héros lui tourne le dos (il fait face au monstre).
 """
@@ -329,8 +329,9 @@ def ancient_golem():
     golem((0.3, 0.22, 0.16), (1.0, 0.4, 0.05), True, 1.0, (1.0, 0.4, 0.05))
 
 
-def hero():
-    """Vu de dos (il fait face au monstre, vers +Y) : cape, casque, épée levée."""
+def hero(weapon):
+    """Vu de dos (il fait face au monstre, vers +Y) : cape, casque, arme levée.
+    `weapon` : "sword", "dagger", "axe" ou "" (poing levé)."""
     tunic = material("tunique", (0.2, 0.3, 0.55), 0.7, bump=0.1)
     cape = material("cape", (0.55, 0.08, 0.08), 0.75, bump=0.15)
     steel = material("acier", (0.72, 0.74, 0.8), 0.28, metal=0.9)
@@ -351,14 +352,11 @@ def hero():
     part("cyl", (-0.95, 0.22, 1.35), (0.18, 0.18, 0.08), gold, rot=(80, 0, -25), parent=root)
     part("cyl", (0.72, 0.3, 1.8), (0.12, 0.12, 0.4), tunic, rot=(-60, 20, 0), parent=root)
     part("sphere", (0.82, 0.62, 2.05), (0.14, 0.14, 0.14), skin, parent=root)
-    sword = group("epee")
-    sword.parent = root
-    sword.location = (0.82, 0.66, 2.1)
-    sword.rotation_euler = (math.radians(-25), math.radians(30), 0)
-    part("cyl", (0, 0, 0), (0.06, 0.06, 0.18), leather, parent=sword)
-    part("cube", (0, 0, 0.2), (0.3, 0.06, 0.05), gold, smooth=False, bevel=0.015, parent=sword)
-    part("cube", (0, 0, 1.0), (0.09, 0.03, 0.78), steel, smooth=False, bevel=0.015, parent=sword)
-    part("cone", (0, 0, 1.88), (0.09, 0.03, 0.15), steel, smooth=False, parent=sword)
+    held = group("arme")
+    held.parent = root
+    held.location = (0.82, 0.66, 2.1)
+    held.rotation_euler = (math.radians(-25), math.radians(30), 0)
+    WEAPONS.get(weapon, lambda held, mats: None)(held, dict(steel=steel, leather=leather, gold=gold))
     # Tête casquée (grosse : style « chibi », lisible en petit) et cimier.
     part("sphere", (0, 0, 2.45), (0.42, 0.42, 0.42), steel, parent=root)
     part("cyl", (0, 0, 2.3), (0.45, 0.45, 0.05), gold, parent=root)
@@ -371,11 +369,62 @@ def hero():
     taper.deform_axis = "Z"
     cape_obj.modifiers.move(len(cape_obj.modifiers) - 1, 0)
     root.rotation_euler = (0, 0, math.radians(20))  # dos à la caméra, un peu de trois quarts
-    setup_scene(1.5, 3.8, back_view=True)
+    setup_scene(1.85, 4.6, back_view=True)
+
+
+def sword(held, mats):
+    part("cyl", (0, 0, 0), (0.06, 0.06, 0.18), mats["leather"], parent=held)
+    part("cube", (0, 0, 0.2), (0.3, 0.06, 0.05), mats["gold"], smooth=False, bevel=0.015, parent=held)
+    part("cube", (0, 0, 1.0), (0.09, 0.03, 0.78), mats["steel"], smooth=False, bevel=0.015, parent=held)
+    part("cone", (0, 0, 1.88), (0.09, 0.03, 0.15), mats["steel"], smooth=False, parent=held)
+
+
+def dagger(held, mats):
+    copper = material("cuivre", (0.85, 0.45, 0.25), 0.3, metal=1.0)
+    part("cyl", (0, 0, 0), (0.06, 0.06, 0.15), mats["leather"], parent=held)
+    part("cube", (0, 0, 0.17), (0.18, 0.05, 0.04), copper, smooth=False, bevel=0.015, parent=held)
+    part("cube", (0, 0, 0.5), (0.08, 0.025, 0.32), copper, smooth=False, bevel=0.015, parent=held)
+    part("cone", (0, 0, 0.92), (0.08, 0.025, 0.1), copper, smooth=False, parent=held)
+
+
+def axe(held, mats):
+    wood = material("bois", (0.42, 0.26, 0.12), 0.8, bump=0.2)
+    bone = material("os", (0.92, 0.88, 0.75), 0.5)
+    part("cyl", (0, 0, 0.5), (0.06, 0.06, 0.75), wood, parent=held)
+    part("cube", (0.22, 0, 1.1), (0.22, 0.05, 0.2), mats["steel"], smooth=False, bevel=0.03,
+         parent=held)
+    part("cyl", (0.42, 0, 1.1), (0.3, 0.3, 0.05), mats["steel"], rot=(90, 0, 0), parent=held)
+    for k in range(3):  # crocs de loup sur le tranchant
+        part("cone", (0.6 + 0.08 * (k == 1), 0, 0.88 + k * 0.22), (0.05, 0.05, 0.16), bone,
+             rot=(0, 100, 0), parent=held)
+
+
+def fist(held, mats):
+    pass  # mains nues : le poing levé suffit
+
+
+WEAPONS = {"sword": sword, "dagger": dagger, "axe": axe, "": fist}
+
+
+def forge_hammer():
+    """Marteau de forge debout, tête en haut (le jeu le fait tourner pour frapper)."""
+    wood = material("bois", (0.42, 0.26, 0.12), 0.8, bump=0.2)
+    iron = material("fer", (0.3, 0.3, 0.33), 0.35, metal=0.9, bump=0.3)
+    leather = material("cuir", (0.3, 0.18, 0.1), 0.7)
+    part("cyl", (0, 0, 1.2), (0.1, 0.1, 1.2), wood)
+    part("cyl", (0, 0, 0.35), (0.12, 0.12, 0.3), leather)
+    part("cube", (0, 0, 2.45), (0.55, 0.28, 0.28), iron, smooth=False, bevel=0.06)
+    part("cyl", (0.6, 0, 2.45), (0.3, 0.3, 0.08), iron, rot=(0, 90, 0))
+    part("cyl", (-0.6, 0, 2.45), (0.24, 0.24, 0.08), iron, rot=(0, 90, 0))
+    setup_scene(1.4, 3.4)
 
 
 MODELS = {
-    "hero": hero,
+    "hero": lambda: hero(""),
+    "hero_sword": lambda: hero("sword"),
+    "hero_dagger": lambda: hero("dagger"),
+    "hero_axe": lambda: hero("axe"),
+    "forge_hammer": forge_hammer,
     "giant_rat": giant_rat,
     "cave_wolf": cave_wolf,
     "stone_golem": stone_golem,

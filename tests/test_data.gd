@@ -89,6 +89,9 @@ func test_references_exist() -> String:
 			missing.append("forme " + items[item_id].shape)
 		if items[item_id].type == "weapon" and items[item_id].get("spells", []).size() != 3:
 			missing.append("3 sorts pour " + item_id)
+		var hero_sprite: String = items[item_id].get("hero_sprite", "hero")
+		if data.get_entry("sprites", hero_sprite).is_empty():
+			missing.append("image du héros " + hero_sprite)
 		for spell_id: String in items[item_id].get("spells", []):
 			if data.get_entry("spells", spell_id).is_empty():
 				missing.append("sort " + spell_id)

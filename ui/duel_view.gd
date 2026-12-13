@@ -11,9 +11,17 @@ var combat: Combat:
 	set(value):
 		combat = value
 		_monster_texture = load(combat.monster.sprite)
-		_hero_texture = load(Data.get_entry("sprites", "hero").path)
+		_hero_texture = load(Data.get_entry("sprites", hero_sprite()).path)
 var _monster_texture: Texture2D
 var _hero_texture: Texture2D
+
+
+## Le héros tient l'arme qu'il porte (data/items.json : hero_sprite) ; mains nues sinon.
+static func hero_sprite() -> String:
+	var weapon: Dictionary = GameState.equipment.get("weapon", {})
+	if weapon.is_empty() or Combat.is_broken(weapon):
+		return "hero"
+	return Data.get_entry("items", weapon.id).get("hero_sprite", "hero")
 
 
 func _process(_delta: float) -> void:
@@ -25,7 +33,7 @@ func _draw() -> void:
 		return
 	var unit := minf(size.x, size.y)
 	_draw_monster(Vector2(size.x / 2.0, size.y * 0.36), unit * 0.62)
-	_draw_hero(Vector2(size.x / 2.0, size.y * 0.8), unit * 0.36)
+	_draw_hero(Vector2(size.x / 2.0, size.y * 0.79), unit * 0.44)
 
 
 func _draw_monster(center: Vector2, side: float) -> void:

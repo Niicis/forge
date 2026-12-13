@@ -38,7 +38,7 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
 - Images des personnages du duel (`assets/sprites/*.png`) : faites dans Blender par `tools/blender/build_sprites.py`
   (`blender -b --factory-startup --python tools/blender/build_sprites.py -- assets/sprites [noms...]`, rendu Cycles
   sur le processeur), puis `godot --headless --path . --import` ; committer les `.png.import`. Chemins dans `data/`
-  (`monsters.json` : `sprite`, `sprites.json` : le héros).
+  (`monsters.json` : `sprite` ; `sprites.json` : le héros selon son arme (`hero_sprite` des armes) et le marteau de forge).
 - Écran : taille de base 540 × 540 qui s'étire (`aspect = expand`) : le petit côté fait toujours 540, debout comme couché.
   Tout écran doit tenir sur 540 de large ; boutons d'au moins 56 de haut (doigt).
 

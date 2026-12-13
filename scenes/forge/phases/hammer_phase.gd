@@ -7,6 +7,10 @@ extends ForgePhase
 
 const SHAPE_POINTS := 48  ## points de contour, pour passer d'une forme à l'autre en douceur
 const MAX_SPOT_TRIES := 40
+const STRIKE_TIME := 0.16  ## durée du coup de marteau
+const SPARK_LIFE := 0.45
+const SPARKS_PER_HIT := 12
+const HAMMER_HEAD := Vector2(0.5, 0.17)  ## où est la tête du marteau dans son image
 
 var spot := Vector2(0.5, 0.5)  ## position du point, de 0 à 1 dans le cadre de la forme
 var spot_age := 0.0
@@ -14,6 +18,10 @@ var hits_done := 0
 var total := 0.0
 var _from: PackedVector2Array
 var _to: PackedVector2Array
+var _hammer: Texture2D = load(Data.get_entry("sprites", "forge_hammer").path)
+var _hammer_pos := Vector2(-1, -1)  ## dernier endroit frappé (pixels) ; le marteau y reste
+var _strike_left := 0.0
+var _sparks: Array[Dictionary] = []  ## étincelles : pos, vel, life
 
 
 func _init(phase_params: Dictionary = {}) -> void:
@@ -29,6 +37,12 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_strike_left = maxf(0.0, _strike_left - delta)
+	for spark in _sparks:
+		spark.life -= delta
+		spark.vel.y += 900.0 * delta  # elles retombent
+		spark.pos += spark.vel * delta
+	_sparks = _sparks.filter(func(spark: Dictionary) -> bool: return spark.life > 0.0)
 	if finished:
 		return
 	spot_age += delta
@@ -39,8 +53,19 @@ func _process(delta: float) -> void:
 
 ## Un toucher en `pos` (pixels) : compte seulement s'il tombe sur le point.
 func tap(pos: Vector2) -> void:
-	if not finished and pos.distance_to(spot_position()) <= _radius():
+	if finished:
+		return
+	_hammer_pos = pos
+	_strike_left = STRIKE_TIME
+	if pos.distance_to(spot_position()) <= _radius():
+		_throw_sparks(pos)
 		_score_spot(1.0 - spot_age / params.lifetime)
+
+
+func _throw_sparks(pos: Vector2) -> void:
+	for i in SPARKS_PER_HIT:
+		var direction := Vector2.UP.rotated(randf_range(-1.3, 1.3))
+		_sparks.append({"pos": pos, "vel": direction * randf_range(150.0, 420.0), "life": SPARK_LIFE})
 
 
 ## Position du point chaud en pixels.
@@ -123,13 +148,44 @@ func _draw() -> void:
 	var pixels := PackedVector2Array()
 	for point in current_shape():
 		pixels.append(frame.position + point * frame.size)
+	# Métal chaud et brillant : clair en haut (reflet), plus sombre en bas.
+	var top := pixels[0].y
+	var bottom := pixels[0].y
+	for pixel in pixels:
+		top = minf(top, pixel.y)
+		bottom = maxf(bottom, pixel.y)
+	var colors := PackedColorArray()
+	for pixel in pixels:
+		var depth := (pixel.y - top) / maxf(bottom - top, 1.0)
+		colors.append(metal_color(0.9 - 0.45 * depth))
 	# Une forme de transition peut se croiser elle-même : alors on ne dessine que le contour.
 	if not Geometry2D.triangulate_polygon(pixels).is_empty():
-		draw_colored_polygon(pixels, metal_color(0.62))
+		draw_polygon(pixels, colors)
 	pixels.append(pixels[0])
-	draw_polyline(pixels, metal_color(0.9), 3.0)
+	draw_polyline(pixels, metal_color(0.35), 3.0)
 	if not finished:
 		var cooling: float = spot_age / float(params.lifetime)
-		draw_circle(spot_position(), _radius(), metal_color(0.95 - 0.7 * cooling))
+		draw_circle(spot_position(), _radius(), metal_color(0.98 - 0.7 * cooling))
 		draw_arc(spot_position(), _radius(), 0, TAU, 32, Color.WHITE, 3)
+	for spark in _sparks:
+		var fade: float = spark.life / SPARK_LIFE
+		draw_line(spark.pos, spark.pos - spark.vel * 0.03, Color(1, 0.8, 0.3, fade), 3.0)
+	_draw_hammer(frame)
 	_draw_text("Coups : %d / %d" % [hits_done, params.hits], size.y * 0.95)
+
+
+## Le marteau attend levé, à côté du dernier endroit frappé (pour ne pas cacher le point),
+## et s'abat sur le doigt à chaque toucher.
+func _draw_hammer(frame: Rect2) -> void:
+	var head := _hammer_pos
+	if head.x < 0.0:
+		head = frame.position + Vector2(0.75, 0.25) * frame.size
+	var raised := 1.0
+	if _strike_left > 0.0:
+		# Descend pendant la première moitié du coup, remonte ensuite.
+		raised = absf(_strike_left / STRIKE_TIME * 2.0 - 1.0)
+	var side := frame.size.x * 0.32 * (1.0 + 0.3 * raised)
+	var box := Vector2(side, side)
+	draw_set_transform(head + Vector2(0.45, -0.6) * side * raised, -0.3 - 0.4 * raised)
+	draw_texture_rect(_hammer, Rect2(-box * HAMMER_HEAD, box), false, Color(1, 1, 1, 0.95))
+	draw_set_transform(Vector2.ZERO)
