@@ -30,6 +30,9 @@ func load_all(dir: String = DATA_DIR) -> bool:
 	for file in DirAccess.get_files_at(dir):
 		if file.get_extension() == "json":
 			_load_table(dir, file)
+	for table: String in REQUIRED_FIELDS:
+		if not tables.has(table):
+			_fail("fichier manquant : %s.json" % table)
 	return errors.is_empty()
 
 

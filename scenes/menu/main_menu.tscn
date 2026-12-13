@@ -46,15 +46,18 @@ horizontal_alignment = 1
 
 [node name="ForgeButton" type="Button" parent="Center/Box"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 64)
 layout_mode = 2
 text = "Forger"
 
 [node name="InventoryButton" type="Button" parent="Center/Box"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 64)
 layout_mode = 2
 text = "Inventaire"
 
 [node name="QuitButton" type="Button" parent="Center/Box"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 64)
 layout_mode = 2
 text = "Quitter"

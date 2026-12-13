@@ -28,17 +28,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
 
-[node name="Columns" type="HBoxContainer" parent="Margin"]
+[node name="Columns" type="BoxContainer" parent="Margin"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 48
 
 [node name="Left" type="VBoxContainer" parent="Margin/Columns"]
-custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -55,6 +55,7 @@ size_flags_vertical = 3
 
 [node name="BackButton" type="Button" parent="Margin/Columns/Left"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "Retour au menu"
 
@@ -83,10 +84,10 @@ script = ExtResource("2_bar")
 
 [node name="StrikeButton" type="Button" parent="Margin/Columns/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Frapper ! (Espace)"
+theme_override_font_sizes/font_size = 32
+text = "Frapper !"
 
 [node name="ResultLabel" type="Label" parent="Margin/Columns/Right"]
 unique_name_in_owner = true

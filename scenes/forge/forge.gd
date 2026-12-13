@@ -24,6 +24,8 @@ func _ready() -> void:
 	%BackButton.pressed.connect(get_tree().change_scene_to_file.bind(MENU_SCENE))
 	strike_button.pressed.connect(strike)
 	strike_button.disabled = true
+	resized.connect(_fit_to_screen)
+	_fit_to_screen()
 	_fill_recipes()
 
 
@@ -33,6 +35,11 @@ func _process(delta: float) -> void:
 	_time += delta * float(_phases[_phase_index].speed)
 	timing_bar.cursor = pingpong(_time, 1.0)
 	timing_bar.queue_redraw()
+
+
+## Téléphone debout : recettes au-dessus du mini-jeu, au lieu d'à côté.
+func _fit_to_screen() -> void:
+	%Columns.vertical = size.x < size.y
 
 
 func start_recipe(recipe_id: String) -> void:
@@ -95,7 +102,8 @@ func _fill_recipes() -> void:
 	for recipe_id: String in recipes:
 		var recipe: Dictionary = recipes[recipe_id]
 		var button := Button.new()
-		button.text = "%s  (%s)" % [
+		button.custom_minimum_size.y = 64
+		button.text = "%s\n%s" % [
 			Data.get_entry("items", recipe.result).name, _cost_text(recipe.materials)
 		]
 		button.disabled = not GameState.inventory.has_all(recipe.materials)

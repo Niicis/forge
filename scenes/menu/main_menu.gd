@@ -16,3 +16,4 @@ func _ready() -> void:
 	%ForgeButton.pressed.connect(get_tree().change_scene_to_file.bind(FORGE_SCENE))
 	%InventoryButton.pressed.connect(get_tree().change_scene_to_file.bind(INVENTORY_SCENE))
 	%QuitButton.pressed.connect(get_tree().quit)
+	%QuitButton.visible = not OS.has_feature("web")  # un onglet ne se ferme pas
