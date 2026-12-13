@@ -35,6 +35,10 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
 - Vérifier la version web comme un iPhone 14 (touchers + captures `screenshots/web_*.png`) : `node tools/verifier_web.mjs http://127.0.0.1:8095/`
 - Équilibrage des donjons : `godot --headless --path . -s tools/simulation_donjon.gd -- old_mine 500` (taux de victoire
   contre le boss selon l'équipement, avec les vraies données).
+- Images des personnages du duel (`assets/sprites/*.png`) : faites dans Blender par `tools/blender/build_sprites.py`
+  (`blender -b --factory-startup --python tools/blender/build_sprites.py -- assets/sprites [noms...]`, rendu Cycles
+  sur le processeur), puis `godot --headless --path . --import` ; committer les `.png.import`. Chemins dans `data/`
+  (`monsters.json` : `sprite`, `sprites.json` : le héros).
 - Écran : taille de base 540 × 540 qui s'étire (`aspect = expand`) : le petit côté fait toujours 540, debout comme couché.
   Tout écran doit tenir sur 540 de large ; boutons d'au moins 56 de haut (doigt).
 
