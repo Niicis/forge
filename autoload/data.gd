@@ -8,7 +8,8 @@ const DATA_DIR := "res://data/"
 const REQUIRED_FIELDS := {
 	"materials": ["name", "rarity"],
 	"items": ["name", "type", "slot", "stats"],
-	"recipes": ["result", "materials", "forge_level"],
+	"recipes": ["result", "metal", "materials", "forge_level"],
+	"metal_properties": ["name", "stat_bonus"],
 	"stats": ["name"],
 	"starting_inventory": ["count"],
 	"forge_phases": ["type", "name", "hint"],

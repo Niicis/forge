@@ -42,6 +42,23 @@ func test_references_exist() -> String:
 		for material_id: String in recipes[recipe_id].materials:
 			if data.get_entry("materials", material_id).is_empty():
 				missing.append("matériau " + material_id)
+	var properties: Dictionary = data.get_table("metal_properties")
+	for recipe_id: String in recipes:
+		var metal: Dictionary = data.get_entry("materials", recipes[recipe_id].metal)
+		if metal.get("properties", {}).is_empty():
+			missing.append("propriétés du métal de " + recipe_id)
+	for material_id: String in data.get_table("materials"):
+		for prop: String in data.get_entry("materials", material_id).get("properties", {}):
+			if not properties.has(prop):
+				missing.append("propriété " + prop)
+	for prop: String in properties:
+		for stat: String in properties[prop].stat_bonus:
+			if data.get_entry("stats", stat).is_empty():
+				missing.append("stat " + stat)
+	for phase: Dictionary in data.get_table("forge_phases").values():
+		for prop: String in phase.get("hits_per_level", {}):
+			if not properties.has(prop):
+				missing.append("propriété " + prop)
 	for material_id: String in data.get_table("starting_inventory"):
 		if data.get_entry("materials", material_id).is_empty():
 			missing.append("matériau " + material_id)

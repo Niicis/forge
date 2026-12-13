@@ -1,4 +1,6 @@
 {
 	"attack": { "name": "Attaque" },
-	"defense": { "name": "Défense" }
+	"attack_speed": { "name": "Vitesse" },
+	"defense": { "name": "Défense" },
+	"durability": { "name": "Résistance" }
 }

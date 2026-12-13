@@ -3,6 +3,10 @@ extends RefCounted
 
 const RECIPE := {"result": "sword", "materials": {"iron": 3}, "forge_level": 1}
 const ITEM := {"name": "Épée", "stats": {"attack": 10}}
+const PROPERTIES := {
+	"hardness": {"name": "Dureté", "stat_bonus": {"durability": 0.2}},
+	"flexibility": {"name": "Souplesse", "stat_bonus": {"attack_speed": 0.15, "durability": -0.05}},
+}
 
 
 func _inventory(iron: int) -> Inventory:
@@ -45,3 +49,60 @@ func test_craft_refused_without_materials() -> String:
 	if not Craft.craft(RECIPE, ITEM, 1.0, inventory).is_empty():
 		return "le craft aurait dû être refusé"
 	return "" if inventory.count("iron") == 2 and inventory.items.is_empty() else "inventaire modifié"
+
+
+
+func test_metal_multipliers() -> String:
+	var hard := {"properties": {"hardness": 5, "flexibility": 2}}
+	var mults := Craft.metal_multipliers(hard, PROPERTIES)
+	if not is_equal_approx(mults.durability, 1.45):  # 1 + 0,2×2 + (-0,05)×(-1)
+		return "Résistance ×1.45 attendue, obtenu %s" % mults.durability
+	if not is_equal_approx(mults.attack_speed, 0.85):
+		return "Vitesse ×0.85 attendue, obtenu %s" % mults.attack_speed
+	var normal := Craft.metal_multipliers({"properties": {"hardness": 3}}, PROPERTIES)
+	return "" if normal.durability == 1.0 else "un métal de niveau 3 ne doit rien changer"
+
+
+func test_metal_multiplier_has_a_floor() -> String:
+	var weird := {"hardness": {"name": "x", "stat_bonus": {"durability": 1.0}}}
+	var mults := Craft.metal_multipliers({"properties": {"hardness": 1}}, weird)
+	return "" if mults.durability == Craft.METAL_MULT_MIN else "plancher non appliqué"
+
+
+func test_harder_metal_needs_more_hits() -> String:
+	var phase := {"hits": 3, "hits_per_level": {"hardness": 1}}
+	var soft := Craft.phase_hits(phase, {"properties": {"hardness": 1}})
+	var hard := Craft.phase_hits(phase, {"properties": {"hardness": 5}})
+	var unknown := Craft.phase_hits(phase, {})
+	if [soft, hard, unknown] != [4, 8, 6]:
+		return "coups attendus [4, 8, 6], obtenu %s" % [[soft, hard, unknown]]
+	return "" if Craft.phase_hits({"hits": 1}, {}) == 1 else "une phase sans réglage garde ses coups"
+
+
+func test_craft_applies_metal_multipliers() -> String:
+	var item := {"name": "Épée", "stats": {"attack": 10, "durability": 20}}
+	var crafted := Craft.craft(RECIPE, item, 1.0, _inventory(3), {"durability": 1.5})
+	if crafted.stats.durability != 30 or crafted.stats.attack != 10:
+		return "Résistance 30 et Attaque 10 attendues, obtenu %s" % crafted.stats
+	return ""
+
+
+## Avec les vraies données : à qualité égale, l'acier donne une épée
+## plus résistante mais plus lente que le fer.
+func test_steel_sword_vs_iron_sword() -> String:
+	var properties := Data.get_table("metal_properties")
+	var swords := {}
+	for recipe_id in ["iron_sword", "steel_sword"]:
+		var recipe := Data.get_entry("recipes", recipe_id)
+		var inventory := Inventory.new()
+		for material_id: String in recipe.materials:
+			inventory.add_material(material_id, 10)
+		var mults := Craft.metal_multipliers(Data.get_entry("materials", recipe.metal), properties)
+		swords[recipe_id] = Craft.craft(
+			recipe, Data.get_entry("items", recipe.result), 1.0, inventory, mults
+		).stats
+	var iron: Dictionary = swords.iron_sword
+	var steel: Dictionary = swords.steel_sword
+	if steel.durability <= iron.durability:
+		return "l'acier devrait être plus résistant : %s contre %s" % [steel, iron]
+	return "" if steel.attack_speed < iron.attack_speed else "l'acier devrait être plus lent"

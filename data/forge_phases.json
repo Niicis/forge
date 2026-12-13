@@ -1,17 +1,32 @@
 {
 	"heat": {
-		"type": "heat", "name": "Chauffe",
+		"type": "heat",
+		"name": "Chauffe",
 		"hint": "Maintiens le doigt appuyé pour souffler sur les braises. Garde le métal dans la zone orange.",
-		"duration": 7.0, "goal": 3.0, "rise": 0.45, "fall": 0.3, "target": 0.72, "zone": 0.1
+		"duration": 7.0,
+		"goal": 3.0,
+		"rise": 0.45,
+		"fall": 0.3,
+		"target": 0.72,
+		"zone": 0.1
 	},
 	"hammer": {
-		"type": "hammer", "name": "Martelage",
-		"hint": "Frappe chaque point brillant sur la lame avant qu'il refroidisse.",
-		"hits": 5, "lifetime": 1.3, "radius": 0.11
+		"type": "hammer",
+		"name": "Martelage",
+		"hint": "Frappe chaque point brillant sur la lame avant qu'il refroidisse. Plus le métal est dur, plus il faut de coups.",
+		"hits": 3,
+		"lifetime": 1.3,
+		"radius": 0.11,
+		"hits_per_level": {
+			"hardness": 1
+		}
 	},
 	"quench": {
-		"type": "quench", "name": "Trempe",
+		"type": "quench",
+		"name": "Trempe",
 		"hint": "Le métal refroidit : plonge-le dans l'eau quand il a la couleur visée.",
-		"cool_time": 4.5, "target": 0.45, "zone": 0.1
+		"cool_time": 4.5,
+		"target": 0.45,
+		"zone": 0.1
 	}
 }

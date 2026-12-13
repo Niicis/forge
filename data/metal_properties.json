@@ -1,0 +1,14 @@
+{
+	"hardness": {
+		"name": "Dureté",
+		"stat_bonus": { "durability": 0.2, "defense": 0.1 }
+	},
+	"flexibility": {
+		"name": "Souplesse",
+		"stat_bonus": { "attack_speed": 0.15, "durability": -0.05 }
+	},
+	"density": {
+		"name": "Densité",
+		"stat_bonus": { "attack": 0.1, "defense": 0.05, "attack_speed": -0.1 }
+	}
+}

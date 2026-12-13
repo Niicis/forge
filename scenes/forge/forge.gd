@@ -12,6 +12,7 @@ const PHASE_TYPES := {
 
 var current_phase: ForgePhase
 var _recipe_id := ""
+var _metal: Dictionary = {}
 var _phases: Array = []
 var _phase_index := 0
 var _scores: Array[float] = []
@@ -37,10 +38,13 @@ func _fit_to_screen() -> void:
 	%Columns.vertical = size.x < size.y
 	%Left.visible = _recipe_id.is_empty() or not %Columns.vertical
 	phase_area.visible = not _recipe_id.is_empty()
+	%MetalLabel.visible = not _recipe_id.is_empty()
 
 
 func start_recipe(recipe_id: String) -> void:
 	_recipe_id = recipe_id
+	_metal = Data.get_entry("materials", Data.get_entry("recipes", recipe_id).metal)
+	%MetalLabel.text = ItemText.metal_text(_metal)
 	_phase_index = 0
 	_scores.clear()
 	result_label.text = ""
@@ -54,7 +58,10 @@ func start_recipe(recipe_id: String) -> void:
 func _begin_phase() -> void:
 	var phase: Dictionary = _phases[_phase_index]
 	_clear_phase()
-	current_phase = PHASE_TYPES[phase.type].new(phase)
+	var params := phase.duplicate()
+	if phase.has("hits"):
+		params.hits = Craft.phase_hits(phase, _metal)
+	current_phase = PHASE_TYPES[phase.type].new(params)
 	current_phase.done.connect(_on_phase_done)
 	phase_area.add_child(current_phase)
 	phase_label.text = "%s (%d/%d)" % [phase.name, _phase_index + 1, _phases.size()]
@@ -74,7 +81,8 @@ func _on_phase_done(score: float) -> void:
 func _finish() -> void:
 	var recipe := Data.get_entry("recipes", _recipe_id)
 	var item := Data.get_entry("items", recipe.result)
-	var crafted := Craft.craft(recipe, item, Craft.quality(_scores), GameState.inventory)
+	var metal_mults := Craft.metal_multipliers(_metal, Data.get_table("metal_properties"))
+	var crafted := Craft.craft(recipe, item, Craft.quality(_scores), GameState.inventory, metal_mults)
 	_recipe_id = ""
 	_clear_phase()
 	_fit_to_screen()
