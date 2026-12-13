@@ -22,7 +22,7 @@ await page.screenshot({ path: "screenshots/web_menu.png" });
 await tap(195, 358); // Forger
 await tap(195, 82); // Épée en fer
 // Chauffe : doigt maintenu 1,5 s sur la zone de jeu (le soufflet).
-await page.mouse.move(195, 650);
+await page.mouse.move(195, 400);
 await page.mouse.down();
 await wait(1500);
 await page.screenshot({ path: "screenshots/web_forge.png" });
