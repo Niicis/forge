@@ -28,7 +28,9 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
 - Sans écran (serveur) : préfixer par `xvfb-run -a` et ajouter `--audio-driver Dummy` (pas de carte son ici)
 - Capture d'écran : `xvfb-run -a godot --path . --audio-driver Dummy -s tools/screenshot.gd -- res://scenes/menu/main_menu.tscn screenshots/menu.png`
 - Lint : `~/.venvs/gdtoolkit/gdlint $(git ls-files '*.gd')`
-- Version web (téléphone) : `godot --headless --path . --export-release "Web" build/web/index.html` ; le service local
+- Version publiée (comme Hyper) : à chaque push sur `main`, `.github/workflows/version_web.yml` lance les tests, exporte et publie
+  sur **https://niicis.github.io/forge/** (dépôt public `Niicis/forge`). Si un test échoue, rien n'est publié.
+- Version web locale : `godot --headless --path . --export-release "Web" build/web/index.html` ; le service local
   `forge-web` sert `build/web/` sur `http://127.0.0.1:8095/` (Godot exige HTTPS, sauf sur localhost).
 - Vérifier la version web comme un iPhone 14 (touchers + captures `screenshots/web_*.png`) : `node tools/verifier_web.mjs http://127.0.0.1:8095/`
 - Écran : taille de base 540 × 540 qui s'étire (`aspect = expand`) : le petit côté fait toujours 540, debout comme couché.

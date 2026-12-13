@@ -1,0 +1,72 @@
+# Version web du jeu (comme Hyper).
+# À chaque envoi (push) sur la branche main, GitHub :
+# 1. lance les tests (s'ils échouent, rien n'est publié) ;
+# 2. exporte le jeu en version web ;
+# 3. le publie sur GitHub Pages : https://niicis.github.io/forge/ (à ouvrir dans Safari sur iPhone).
+name: Version web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  construire:
+    name: Tester et exporter le jeu pour le web
+    runs-on: ubuntu-latest
+    # Une machine qui contient déjà Godot 4.7.2 et ses modèles d'export.
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+
+      - name: Ranger les modèles d'export là où Godot les cherche
+        run: |
+          if [ "$HOME" != "/root" ]; then
+            mkdir -v -p "$HOME/.local/share/godot/export_templates/"
+            mv "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" \
+              "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          fi
+
+      - name: Importer le projet (première ouverture par Godot)
+        run: godot --headless --import || godot --headless --editor --quit
+
+      - name: Lancer les tests
+        run: godot --headless -s tests/run_tests.gd
+
+      - name: Exporter la version web
+        run: |
+          mkdir -v -p build/web
+          touch build/.gdignore
+          godot --headless --export-release "Web" build/web/index.html
+          ls -la build/web
+
+      - name: Préparer la publication
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  publier:
+    name: Publier sur GitHub Pages
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - name: Publier
+        id: deploiement
+        uses: actions/deploy-pages@v4
