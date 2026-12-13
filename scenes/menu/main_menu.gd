@@ -1,6 +1,9 @@
 extends Control
 ## Menu principal : titre, état du chargement des données, boutons.
 
+const FORGE_SCENE := "res://scenes/forge/forge.tscn"
+const INVENTORY_SCENE := "res://scenes/inventory/inventory.tscn"
+
 @onready var status_label: Label = %StatusLabel
 
 
@@ -10,4 +13,6 @@ func _ready() -> void:
 	else:
 		status_label.text = "Erreur dans les données :\n" + "\n".join(Data.errors)
 		status_label.modulate = Color.TOMATO
+	%ForgeButton.pressed.connect(get_tree().change_scene_to_file.bind(FORGE_SCENE))
+	%InventoryButton.pressed.connect(get_tree().change_scene_to_file.bind(INVENTORY_SCENE))
 	%QuitButton.pressed.connect(get_tree().quit)

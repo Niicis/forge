@@ -1,0 +1,7 @@
+{
+	"iron_ore": { "count": 10 },
+	"copper_ore": { "count": 5 },
+	"wolf_fang": { "count": 3 },
+	"ember_stone": { "count": 1 },
+	"silver_ingot": { "count": 3 }
+}

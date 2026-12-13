@@ -7,6 +7,11 @@ const DATA_DIR := "res://data/"
 ## Champs obligatoires de chaque entrée, par table. Une table absente d'ici n'est pas vérifiée.
 const REQUIRED_FIELDS := {
 	"materials": ["name", "rarity"],
+	"items": ["name", "type", "slot", "stats"],
+	"recipes": ["result", "materials", "forge_level"],
+	"stats": ["name"],
+	"starting_inventory": ["count"],
+	"forge_phases": ["name", "hint", "hits", "speed", "target", "zone"],
 }
 
 var tables: Dictionary = {}

@@ -1,0 +1,7 @@
+{
+	"iron_sword": { "name": "Épée en fer", "type": "weapon", "slot": "weapon", "stats": { "attack": 10 } },
+	"copper_dagger": { "name": "Dague en cuivre", "type": "weapon", "slot": "weapon", "stats": { "attack": 7 } },
+	"fang_axe": { "name": "Hache à crocs", "type": "weapon", "slot": "weapon", "stats": { "attack": 14 } },
+	"iron_helmet": { "name": "Casque en fer", "type": "armor", "slot": "head", "stats": { "defense": 5 } },
+	"silver_chestplate": { "name": "Plastron d'argent", "type": "armor", "slot": "chest", "stats": { "defense": 12 } }
+}

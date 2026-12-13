@@ -1,0 +1,5 @@
+{
+	"heat": { "name": "Chauffe", "hint": "Retire le métal du feu quand le curseur est dans la zone verte.", "hits": 1, "speed": 0.6, "target": 0.75, "zone": 0.12 },
+	"hammer": { "name": "Martelage", "hint": "Trois coups de marteau : frappe au centre de la zone.", "hits": 3, "speed": 1.2, "target": 0.5, "zone": 0.1 },
+	"quench": { "name": "Trempe", "hint": "Plonge la pièce dans l'eau au bon moment.", "hits": 1, "speed": 0.9, "target": 0.3, "zone": 0.08 }
+}
