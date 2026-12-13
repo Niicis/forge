@@ -1,0 +1,7 @@
+{
+	"iron_ore": { "name": "Minerai de fer", "rarity": "normal", "sources": [] },
+	"copper_ore": { "name": "Minerai de cuivre", "rarity": "normal", "sources": [] },
+	"wolf_fang": { "name": "Croc de loup", "rarity": "normal", "sources": [] },
+	"ember_stone": { "name": "Pierre de braise", "rarity": "rare", "sources": [] },
+	"silver_ingot": { "name": "Lingot d'argent", "rarity": "rare", "sources": [] }
+}
