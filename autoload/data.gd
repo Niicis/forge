@@ -7,7 +7,9 @@ const DATA_DIR := "res://data/"
 ## Champs obligatoires de chaque entrée, par table. Une table absente d'ici n'est pas vérifiée.
 const REQUIRED_FIELDS := {
 	"materials": ["name", "rarity"],
-	"items": ["name", "type", "slot", "stats"],
+	"items": ["name", "type", "slot", "stats", "shape"],
+	"shapes": ["points"],
+	"spells": ["name", "type", "cooldown"],
 	"recipes": ["result", "metal", "materials", "forge_level"],
 	"metal_properties": ["name", "stat_bonus"],
 	"hero": ["hp", "attack", "defense", "attack_speed"],

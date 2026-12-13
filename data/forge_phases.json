@@ -18,7 +18,7 @@
 	"hammer": {
 		"type": "hammer",
 		"name": "Martelage",
-		"hint": "Frappe chaque point brillant sur la lame avant qu'il refroidisse. Plus le métal est dur, plus il faut de coups.",
+		"hint": "Frappe chaque point brillant sur le métal avant qu'il refroidisse : à chaque coup, il prend la forme de l'objet. Plus le métal est dur, plus il faut de coups.",
 		"hits": 6,
 		"lifetime": 1.3,
 		"radius": 0.11,

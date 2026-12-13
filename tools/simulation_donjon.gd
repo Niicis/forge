@@ -1,10 +1,14 @@
 extends SceneTree
 ## Équilibrage : simule beaucoup d'expéditions dans un donjon avec différents équipements.
 ## godot --headless --path . -s tools/simulation_donjon.gd -- [donjon] [nombre]
-## Stratégie simulée : attaquer, boire une potion sous 20 PV (3 potions),
-## tout enchaîner jusqu'au boss.
+## Joueur simulé : esquive `DODGE_RATE` des coups annoncés (roulade juste avant le coup),
+## lance chaque sort dès qu'il est prêt, attaque dès qu'il peut,
+## boit une potion entre deux salles sous 30 PV (3 potions), enchaîne jusqu'au boss.
 
 const POTION_HEAL := 25
+const STEP := 0.05
+const DODGE_RATE := 0.5
+const ROLL_BEFORE_HIT := 0.25
 const SETS := {
 	"Mains nues": [],
 	"Dague en cuivre": [["copper_dagger", "copper_ore"]],
@@ -65,14 +69,36 @@ func _run(dungeon: Dictionary, equipment: Array, rng: RandomNumberGenerator) -> 
 		var monster_id: String = dungeon.boss
 		if room <= int(dungeon.rooms):
 			monster_id = dungeon.monsters[rng.randi_range(0, dungeon.monsters.size() - 1)]
-		var combat := Combat.new(base, equipment, hp, _data.get_entry("monsters", monster_id), rng)
+		var spells: Array = []
+		if not equipment.is_empty() and equipment[0].type == "weapon":
+			for spell_id: String in _data.get_entry("items", equipment[0].id).spells:
+				spells.append(_data.get_entry("spells", spell_id))
+		if hp < 30 and potions > 0:
+			potions -= 1
+			hp = mini(hp + POTION_HEAL, int(Combat.total_stats(base, equipment).hp))
+		var combat := Combat.new(
+			base, equipment, hp, _data.get_entry("monsters", monster_id), rng, spells
+		)
+		var will_dodge := rng.randf() < DODGE_RATE
 		while not combat.is_over():
-			if combat.hero_hp < 20 and potions > 0:
-				potions -= 1
-				combat.heal(POTION_HEAL, "Potion")
-			else:
-				combat.attack()
+			_play(combat, will_dodge)
+			var before := combat.monster_state
+			combat.update(STEP)
+			if before != combat.monster_state and combat.monster_state == Combat.MonsterState.WINDUP:
+				will_dodge = rng.randf() < DODGE_RATE
 		hp = combat.hero_hp
 		if not combat.hero_won():
 			return room
 	return int(dungeon.rooms) + 2
+
+
+func _play(combat: Combat, will_dodge: bool) -> void:
+	var windup := combat.monster_state == Combat.MonsterState.WINDUP
+	if windup and will_dodge and combat.state_time < ROLL_BEFORE_HIT and combat.guard_time <= 0.0:
+		combat.roll()
+		return
+	for slot in combat.spells.size():
+		if combat.can_cast(slot):
+			combat.cast(slot)
+			return
+	combat.attack()

@@ -1,10 +1,12 @@
 extends Control
-## Expédition dans un donjon : `rooms` combats contre des monstres tirés au hasard, puis le boss.
-## Les PV ne remontent pas entre les salles. Après chaque victoire : continuer ou rentrer avec
-## le butin. Mort = butin de l'expédition perdu (l'usure et les potions bues restent).
+## Expédition dans un donjon : `rooms` duels contre des monstres tirés au hasard, puis le boss.
+## Duel en temps réel (Combat) : bouton ATTAQUE, bouton Roulade, et les 3 sorts de l'arme portée.
+## Les PV ne remontent pas entre les salles. Après chaque victoire : continuer, boire une
+## potion ou rentrer avec le butin.
+## Mort = butin de l'expédition perdu (l'usure et les potions bues restent).
 
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
-const LOG_LINES := 5
+const LOG_LINES := 2
 
 var dungeon: Dictionary
 var room := 0
@@ -13,6 +15,7 @@ var run_loot := {}
 var hero_hp: int
 var _looted := false
 var _rng := RandomNumberGenerator.new()
+@onready var _spell_buttons: Array[Button] = [%Spell1, %Spell2, %Spell3]
 
 
 func _ready() -> void:
@@ -22,12 +25,20 @@ func _ready() -> void:
 	dungeon = Data.get_entry("dungeons", GameState.current_dungeon)
 	hero_hp = int(GameState.hero_stats().hp)
 	%AttackButton.pressed.connect(attack)
-	%DefendButton.pressed.connect(defend)
+	%RollButton.pressed.connect(roll)
+	for i in _spell_buttons.size():
+		_spell_buttons[i].pressed.connect(cast.bind(i))
 	%PotionButton.pressed.connect(drink_potion)
 	%ContinueButton.pressed.connect(next_room)
 	%HomeButton.pressed.connect(go_home)
 	%EndButton.pressed.connect(go_home)
 	next_room()
+
+
+func _process(delta: float) -> void:
+	if not combat.is_over():
+		combat.update(delta)
+		_after_action()
 
 
 func total_rooms() -> int:
@@ -40,11 +51,23 @@ func next_room() -> void:
 	var monster_id: String = dungeon.boss
 	if room < total_rooms():
 		monster_id = dungeon.monsters[_rng.randi_range(0, dungeon.monsters.size() - 1)]
-	var base := Data.get_entry("hero", "base")
 	combat = Combat.new(
-		base, GameState.equipment.values(), hero_hp, Data.get_entry("monsters", monster_id), _rng
+		Data.get_entry("hero", "base"), GameState.equipment.values(), hero_hp,
+		Data.get_entry("monsters", monster_id), _rng, weapon_spells()
 	)
+	%DuelView.combat = combat
 	_after_action()
+
+
+## Les 3 sorts de l'arme portée (rien sans arme, ou si elle est brisée).
+static func weapon_spells() -> Array:
+	var weapon: Dictionary = GameState.equipment.get("weapon", {})
+	if weapon.is_empty() or Combat.is_broken(weapon):
+		return []
+	var spells: Array = []
+	for spell_id: String in Data.get_entry("items", weapon.id).get("spells", []):
+		spells.append(Data.get_entry("spells", spell_id))
+	return spells
 
 
 func attack() -> void:
@@ -52,19 +75,28 @@ func attack() -> void:
 	_after_action()
 
 
-func defend() -> void:
-	combat.defend()
+func roll() -> void:
+	combat.roll()
 	_after_action()
 
 
+func cast(slot: int) -> void:
+	combat.cast(slot)
+	_after_action()
+
+
+## Entre deux salles seulement.
 func drink_potion() -> void:
 	var potion_id := _owned_potion()
 	if potion_id.is_empty():
 		return
 	GameState.inventory.add_material(potion_id, -1)
 	var potion := Data.get_entry("consumables", potion_id)
-	combat.heal(int(potion.heal), potion.name)
-	_after_action()
+	var before := hero_hp
+	hero_hp = mini(int(GameState.hero_stats().hp), hero_hp + int(potion.heal))
+	combat.hero_hp = hero_hp
+	combat.messages.append("%s : +%d PV." % [potion.name, hero_hp - before])
+	_refresh()
 
 
 ## Rentre à la forge : le butin de l'expédition va dans l'inventaire (sauf si on est mort).
@@ -82,14 +114,15 @@ func bank_loot() -> void:
 
 func _after_action() -> void:
 	hero_hp = combat.hero_hp
-	if combat.is_over() and combat.hero_won() and not _looted:
+	if combat.is_over() and not _looted:
 		_looted = true
-		var drops := Loot.roll(combat.monster.loot, _rng)
-		Loot.merge(run_loot, drops)
-		combat.messages.append("Butin : " + Loot.describe(drops))
-	if combat.is_over() and not combat.hero_won():
-		run_loot.clear()
-		combat.messages.append("Tu rentres à la forge, les mains vides.")
+		if combat.hero_won():
+			var drops := Loot.roll(combat.monster.loot, _rng)
+			Loot.merge(run_loot, drops)
+			combat.messages.append("Butin : " + Loot.describe(drops))
+		else:
+			run_loot.clear()
+			combat.messages.append("Tu rentres à la forge, les mains vides.")
 	_refresh()
 
 
@@ -106,9 +139,7 @@ func _refresh() -> void:
 		dungeon.name, "Boss" if boss_room else "Salle %d/%d" % [room, int(dungeon.rooms)]
 	]
 	var monster := combat.monster
-	%MonsterLabel.text = "%s  (Attaque %d · Défense %d · Vitesse %d)" % [
-		monster.name, monster.attack, monster.defense, monster.attack_speed
-	]
+	%MonsterLabel.text = monster.name
 	%MonsterBar.max_value = monster.hp
 	%MonsterBar.value = combat.monster_hp
 	var stats := combat.hero_stats()
@@ -117,18 +148,34 @@ func _refresh() -> void:
 	]
 	%HeroBar.max_value = stats.hp
 	%HeroBar.value = combat.hero_hp
-	%GearLabel.text = _gear_text()
 	var log_start := maxi(0, combat.messages.size() - LOG_LINES)
 	%LogLabel.text = "\n".join(combat.messages.slice(log_start))
-	%LootLabel.text = "Butin de l'expédition : " + Loot.describe(run_loot)
+	%AttackButton.disabled = not combat.can_act()
+	%RollButton.disabled = not combat.can_roll()
+	for i in _spell_buttons.size():
+		_refresh_spell(_spell_buttons[i], i)
 	var potions := GameState.inventory.count(_owned_potion()) if _owned_potion() != "" else 0
-	%PotionButton.text = "Potion (%d)" % potions
-	%PotionButton.disabled = potions == 0
+	%PotionButton.text = "Boire une potion (%d)" % potions
+	%PotionButton.disabled = potions == 0 or hero_hp >= int(stats.hp)
 	var won := combat.is_over() and combat.hero_won()
 	%Actions.visible = not combat.is_over()
 	%AfterRoom.visible = won and not boss_room
 	%EndButton.visible = combat.is_over() and (boss_room or not won)
 	%EndButton.text = "Victoire ! Rentrer avec le butin" if won else "Retour à la forge"
+	%LootLabel.text = "Butin : " + Loot.describe(run_loot)
+	%GearLabel.text = _gear_text()
+
+
+func _refresh_spell(button: Button, slot: int) -> void:
+	if slot >= combat.spells.size():
+		button.text = "—"
+		button.disabled = true
+		return
+	var cooldown := combat.cooldowns[slot]
+	button.text = combat.spells[slot].name
+	if cooldown > 0.0:
+		button.text += "\n%d s" % ceili(cooldown)
+	button.disabled = not combat.can_cast(slot)
 
 
 func _gear_text() -> String:

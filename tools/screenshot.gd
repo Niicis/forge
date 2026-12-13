@@ -4,6 +4,8 @@ extends SceneTree
 ## Appels optionnels, faits dans l'ordre sur la scène : "methode", "methode:arg1:arg2"
 ## ou "propriete.methode:..." (sur un objet tenu par la scène). Nombres et true/false convertis.
 ## Ex. : ... -- res://scenes/forge/forge.tscn screenshots/forge.png start_recipe:iron_sword
+## "eval:<expression>" évalue une expression Godot avec `scene`, `GameState` et `Data`
+## (ex. équiper l'objet forgé avant d'entrer au donjon).
 
 const FRAMES_TO_WAIT := 20
 
@@ -30,6 +32,14 @@ func _initialize() -> void:
 
 
 func _call(call_text: String) -> void:
+	if call_text.begins_with("eval:"):
+		var expression := Expression.new()
+		var names := PackedStringArray(["scene", "GameState", "Data"])
+		expression.parse(call_text.trim_prefix("eval:"), names)
+		expression.execute([current_scene, root.get_node("GameState"), root.get_node("Data")])
+		if expression.has_execute_failed():
+			push_error("eval : " + expression.get_error_text())
+		return
 	var parts := call_text.split(":")
 	var target: Object = current_scene
 	var method := parts[0]

@@ -1,20 +1,20 @@
 {
 	"giant_rat": {
-		"name": "Rat géant", "hp": 18, "attack": 5, "defense": 0, "attack_speed": 14,
+		"name": "Rat géant", "color": "#8a7a6a", "hp": 45, "attack": 5, "defense": 0, "attack_speed": 14,
 		"loot": [
 			{ "item": "copper_ore", "chance": 0.7, "min": 1, "max": 2 },
 			{ "item": "small_potion", "chance": 0.15, "min": 1, "max": 1 }
 		]
 	},
 	"cave_wolf": {
-		"name": "Loup des cavernes", "hp": 30, "attack": 8, "defense": 2, "attack_speed": 16,
+		"name": "Loup des cavernes", "color": "#6b7380", "hp": 70, "attack": 8, "defense": 2, "attack_speed": 16,
 		"loot": [
 			{ "item": "wolf_fang", "chance": 0.7, "min": 1, "max": 2 },
 			{ "item": "iron_ore", "chance": 0.3, "min": 1, "max": 1 }
 		]
 	},
 	"stone_golem": {
-		"name": "Golem de pierre", "hp": 50, "attack": 10, "defense": 6, "attack_speed": 8,
+		"name": "Golem de pierre", "color": "#8c8c80", "hp": 110, "attack": 10, "defense": 6, "attack_speed": 8,
 		"loot": [
 			{ "item": "iron_ore", "chance": 0.8, "min": 1, "max": 3 },
 			{ "item": "steel_ingot", "chance": 0.25, "min": 1, "max": 1 },
@@ -23,7 +23,7 @@
 		]
 	},
 	"ancient_golem": {
-		"name": "Golem ancien", "hp": 90, "attack": 13, "defense": 8, "attack_speed": 10,
+		"name": "Golem ancien", "color": "#a08060", "hp": 240, "attack": 26, "defense": 8, "attack_speed": 10,
 		"loot": [
 			{ "item": "steel_ingot", "chance": 1.0, "min": 2, "max": 3 },
 			{ "item": "silver_ingot", "chance": 0.5, "min": 1, "max": 2 },

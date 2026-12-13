@@ -1,8 +1,8 @@
 {
-	"iron_sword": { "name": "Épée en fer", "type": "weapon", "slot": "weapon", "stats": { "attack": 10, "attack_speed": 10, "durability": 20 } },
-	"steel_sword": { "name": "Épée en acier", "type": "weapon", "slot": "weapon", "stats": { "attack": 10, "attack_speed": 10, "durability": 20 } },
-	"copper_dagger": { "name": "Dague en cuivre", "type": "weapon", "slot": "weapon", "stats": { "attack": 7, "attack_speed": 14, "durability": 12 } },
-	"fang_axe": { "name": "Hache à crocs", "type": "weapon", "slot": "weapon", "stats": { "attack": 14, "attack_speed": 7, "durability": 18 } },
-	"iron_helmet": { "name": "Casque en fer", "type": "armor", "slot": "head", "stats": { "defense": 5, "durability": 25 } },
-	"silver_chestplate": { "name": "Plastron d'argent", "type": "armor", "slot": "chest", "stats": { "defense": 12, "durability": 30 } }
+	"iron_sword": {"name": "Épée en fer", "type": "weapon", "slot": "weapon", "stats": {"attack": 10, "attack_speed": 10, "durability": 60}, "spells": ["power_slash", "pommel_bash", "iron_guard"], "shape": "sword"},
+	"steel_sword": {"name": "Épée en acier", "type": "weapon", "slot": "weapon", "stats": {"attack": 10, "attack_speed": 10, "durability": 60}, "spells": ["power_slash", "pommel_bash", "iron_guard"], "shape": "sword"},
+	"copper_dagger": {"name": "Dague en cuivre", "type": "weapon", "slot": "weapon", "stats": {"attack": 7, "attack_speed": 14, "durability": 36}, "spells": ["quick_stab", "venom_edge", "feint"], "shape": "dagger"},
+	"fang_axe": {"name": "Hache à crocs", "type": "weapon", "slot": "weapon", "stats": {"attack": 14, "attack_speed": 7, "durability": 54}, "spells": ["cleave", "savage_bite", "iron_guard"], "shape": "axe"},
+	"iron_helmet": {"name": "Casque en fer", "type": "armor", "slot": "head", "stats": {"defense": 5, "durability": 25}, "shape": "helmet"},
+	"silver_chestplate": {"name": "Plastron d'argent", "type": "armor", "slot": "chest", "stats": {"defense": 12, "durability": 30}, "shape": "chestplate"}
 }

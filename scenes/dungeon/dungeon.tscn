@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://cdungeonrun0001"]
+[gd_scene load_steps=3 format=3 uid="uid://cdungeonrun0001"]
 
 [ext_resource type="Script" path="res://scenes/dungeon/dungeon.gd" id="1_dungeon"]
+[ext_resource type="Script" path="res://ui/duel_view.gd" id="2_view"]
 
 [node name="Dungeon" type="Control"]
 layout_mode = 3
@@ -27,20 +28,20 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="Box" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
 [node name="MonsterLabel" type="Label" parent="Margin/Box"]
@@ -52,64 +53,100 @@ autowrap_mode = 3
 [node name="MonsterBar" type="ProgressBar" parent="Margin/Box"]
 unique_name_in_owner = true
 modulate = Color(1, 0.45, 0.4, 1)
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 show_percentage = false
+
+[node name="DuelView" type="Control" parent="Margin/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("2_view")
+
+[node name="LogLabel" type="Label" parent="Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
 
 [node name="HeroLabel" type="Label" parent="Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.9, 0.6, 1)
+theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
 [node name="HeroBar" type="ProgressBar" parent="Margin/Box"]
 unique_name_in_owner = true
 modulate = Color(0.5, 1, 0.5, 1)
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 show_percentage = false
-
-[node name="GearLabel" type="Label" parent="Margin/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.6)
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
-
-[node name="LogLabel" type="Label" parent="Margin/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
-
-[node name="LootLabel" type="Label" parent="Margin/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
-autowrap_mode = 3
 
 [node name="Actions" type="VBoxContainer" parent="Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="AttackButton" type="Button" parent="Margin/Box/Actions"]
+[node name="Spells" type="HBoxContainer" parent="Margin/Box/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Spell1" type="Button" parent="Margin/Box/Actions/Spells"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "Attaquer"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+action_mode = 0
+autowrap_mode = 3
+clip_text = true
+text = "—"
 
-[node name="DefendButton" type="Button" parent="Margin/Box/Actions"]
+[node name="Spell2" type="Button" parent="Margin/Box/Actions/Spells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "Défendre"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+action_mode = 0
+autowrap_mode = 3
+clip_text = true
+text = "—"
 
-[node name="PotionButton" type="Button" parent="Margin/Box/Actions"]
+[node name="Spell3" type="Button" parent="Margin/Box/Actions/Spells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "Potion"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+action_mode = 0
+autowrap_mode = 3
+clip_text = true
+text = "—"
+
+[node name="Moves" type="HBoxContainer" parent="Margin/Box/Actions"]
+layout_mode = 2
+
+[node name="RollButton" type="Button" parent="Margin/Box/Actions/Moves"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+action_mode = 0
+text = "Roulade"
+
+[node name="AttackButton" type="Button" parent="Margin/Box/Actions/Moves"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_font_sizes/font_size = 28
+action_mode = 0
+text = "ATTAQUE"
 
 [node name="AfterRoom" type="VBoxContainer" parent="Margin/Box"]
 unique_name_in_owner = true
@@ -120,6 +157,12 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "Salle suivante"
+
+[node name="PotionButton" type="Button" parent="Margin/Box/AfterRoom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "Potion"
 
 [node name="HomeButton" type="Button" parent="Margin/Box/AfterRoom"]
 unique_name_in_owner = true
@@ -132,3 +175,17 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "Retour à la forge"
+
+[node name="LootLabel" type="Label" parent="Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="GearLabel" type="Label" parent="Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3

@@ -79,5 +79,12 @@ func test_references_exist() -> String:
 		for stat: String in items[item_id].stats:
 			if data.get_entry("stats", stat).is_empty():
 				missing.append("stat " + stat)
+		if data.get_entry("shapes", items[item_id].shape).is_empty():
+			missing.append("forme " + items[item_id].shape)
+		if items[item_id].type == "weapon" and items[item_id].get("spells", []).size() != 3:
+			missing.append("3 sorts pour " + item_id)
+		for spell_id: String in items[item_id].get("spells", []):
+			if data.get_entry("spells", spell_id).is_empty():
+				missing.append("sort " + spell_id)
 	data.free()
 	return "" if missing.is_empty() else "introuvables : " + ", ".join(missing)

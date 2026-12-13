@@ -1,32 +1,54 @@
 class_name Combat
 extends RefCounted
-## Combat tour par tour : le héros contre un monstre.
-## L'ordre des tours suit la Vitesse (attack_speed) :
-## deux fois plus rapide = deux fois plus de tours.
-## Chaque attaque use l'arme, chaque coup reçu use les armures (Résistance) ;
-## un objet usé à 0 est brisé et ne compte plus.
+## Duel en temps réel : le héros face à un monstre. Appeler `update(delta)` à chaque image.
+## Le monstre attend, puis ANNONCE son coup (WINDUP) et frappe à la fin de l'annonce.
+## Roulade au bon moment = coup esquivé, et le monstre reste OUVERT un instant (dégâts x1,5).
+## Après chaque attaque, le héros récupère d'autant moins longtemps qu'il est rapide (Vitesse).
+## Trois sorts, liés à l'arme (data/spells.json) : strike (gros coup), stun (étourdit et coupe
+## l'annonce), guard (pare les coups), bleed (dégâts dans le temps). Chacun a son temps de recharge.
+## Chaque coup porté use l'arme, chaque coup reçu use les armures (Résistance).
+
+enum MonsterState { IDLE, WINDUP, OPEN, STUNNED }
 
 const MIN_SPEED := 1.0
-const DEFEND_FACTOR := 0.5  ## dégâts reçus en se protégeant
 const DEFENSE_FACTOR := 0.5  ## part de la Défense retirée des dégâts
 const VARIANCE := 0.15  ## dégâts tirés entre -15 % et +15 %
+const ROLL_TIME := 0.45  ## durée de la roulade (on est intouchable)
+const ROLL_COOLDOWN := 0.35  ## attente après une roulade avant la suivante
+const RECOVERY_PER_SPEED := 10.0  ## récupération après une attaque = 10 / Vitesse secondes
+const SPELL_RECOVERY := 0.3
+const WINDUP_PER_SPEED := 12.0  ## annonce du monstre = 12 / Vitesse secondes...
+const WINDUP_MIN := 0.7  ## ... jamais moins (le temps de réagir sur un téléphone)
+const IDLE_PER_SPEED := 12.0  ## attente du monstre entre deux coups (±30 %)
+const OPEN_TIME := 0.9
+const OPEN_BONUS := 1.5
 
 var hero_hp: int
 var monster: Dictionary  ## entrée de data/monsters.json
 var monster_hp: int
+var monster_state := MonsterState.IDLE
+var state_time := 0.0  ## temps restant dans l'état du monstre
+var state_duration := 1.0  ## durée totale de cet état (pour dessiner l'annonce)
+var spells: Array  ## les 3 sorts de l'arme (entrées de data/spells.json)
+var cooldowns: Array[float] = []
+var recovery := 0.0  ## le héros ne peut pas agir tant que > 0
+var roll_time := 0.0
+var roll_wait := 0.0
+var guard_time := 0.0
+var hit_flash := 0.0  ## > 0 juste après un coup porté au monstre (pour l'affichage)
+var hurt_flash := 0.0  ## > 0 juste après un coup reçu
 var messages: PackedStringArray = []
+var _bleed_left := 0.0  ## dégâts de saignement qui restent à faire
+var _bleed_time := 0.0
 var _base: Dictionary
 var _equipment: Array
 var _rng: RandomNumberGenerator
-var _defending := false
-var _hero_clock := 0.0
-var _monster_clock := 0.0
 
 
 ## `equipment` : objets forgés portés (ils s'usent directement).
 func _init(
 	base_stats: Dictionary, equipment: Array, hp: int, monster_data: Dictionary,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator, weapon_spells: Array = []
 ) -> void:
 	_base = base_stats
 	_equipment = equipment
@@ -34,10 +56,11 @@ func _init(
 	hero_hp = hp
 	monster = monster_data
 	monster_hp = int(monster.hp)
-	_hero_clock = 1.0 / _speed(hero_stats().attack_speed)
-	_monster_clock = 1.0 / _speed(monster.attack_speed)
+	spells = weapon_spells
+	for spell in spells:
+		cooldowns.append(0.0)
+	_set_state(MonsterState.IDLE, _idle_duration())
 	_say("%s apparaît !" % monster.name)
-	_play_monster_turns()
 
 
 ## Stats de base + celles des objets portés pas brisés (la Résistance ne s'additionne pas).
@@ -68,48 +91,151 @@ func hero_won() -> bool:
 	return monster_hp <= 0
 
 
-func attack() -> void:
-	var damage := _damage(hero_stats().attack, monster.defense)
-	monster_hp = maxi(0, monster_hp - damage)
-	_say("Tu frappes : %d dégâts." % damage)
-	_wear("weapon")
-	_end_hero_turn()
+func is_rolling() -> bool:
+	return roll_time > 0.0
 
 
-func defend() -> void:
-	_defending = true
-	_say("Tu te protèges.")
-	_end_hero_turn()
+## Le monstre encaisse plus (ouvert après une esquive, ou étourdi).
+func is_open() -> bool:
+	return monster_state in [MonsterState.OPEN, MonsterState.STUNNED]
 
 
-func heal(amount: int, potion_name: String) -> void:
-	var before := hero_hp
-	hero_hp = mini(int(hero_stats().hp), hero_hp + amount)
-	_say("%s : +%d PV." % [potion_name, hero_hp - before])
-	_end_hero_turn()
+func can_act() -> bool:
+	return not is_over() and recovery <= 0.0 and not is_rolling()
 
 
-func _end_hero_turn() -> void:
-	if monster_hp <= 0:
-		_say("%s est vaincu !" % monster.name)
+func can_roll() -> bool:
+	return not is_over() and roll_wait <= 0.0
+
+
+func can_cast(slot: int) -> bool:
+	return slot < spells.size() and cooldowns[slot] <= 0.0 and can_act()
+
+
+func update(delta: float) -> void:
+	if is_over():
 		return
-	_hero_clock += 1.0 / _speed(hero_stats().attack_speed)
-	_play_monster_turns()
-	_defending = false
+	recovery = maxf(0.0, recovery - delta)
+	roll_time = maxf(0.0, roll_time - delta)
+	roll_wait = maxf(0.0, roll_wait - delta)
+	guard_time = maxf(0.0, guard_time - delta)
+	hit_flash = maxf(0.0, hit_flash - delta)
+	hurt_flash = maxf(0.0, hurt_flash - delta)
+	for i in cooldowns.size():
+		cooldowns[i] = maxf(0.0, cooldowns[i] - delta)
+	_update_bleed(delta)
+	state_time -= delta
+	if state_time <= 0.0 and not is_over():
+		_next_monster_state()
 
 
-## Le monstre joue tant que son prochain tour arrive avant celui du héros.
-func _play_monster_turns() -> void:
-	while not is_over() and _monster_clock < _hero_clock:
-		var damage := _damage(monster.attack, hero_stats().defense)
-		if _defending:
-			damage = maxi(1, roundi(damage * DEFEND_FACTOR))
-		hero_hp = maxi(0, hero_hp - damage)
-		_say("%s te frappe : %d dégâts." % [monster.name, damage])
-		_wear("armor")
-		_monster_clock += 1.0 / _speed(monster.attack_speed)
+func attack() -> void:
+	if not can_act():
+		return
+	var damage := _hit(1.0)
+	_say("Tu frappes : %d dégâts." % damage)
+	recovery = RECOVERY_PER_SPEED / _speed(hero_stats().attack_speed)
+
+
+func roll() -> void:
+	if not can_roll():
+		return
+	roll_time = ROLL_TIME
+	roll_wait = ROLL_TIME + ROLL_COOLDOWN
+
+
+func cast(slot: int) -> void:
+	if not can_cast(slot):
+		return
+	var spell: Dictionary = spells[slot]
+	cooldowns[slot] = float(spell.cooldown)
+	recovery = SPELL_RECOVERY
+	match spell.type:
+		"strike":
+			_say("%s : %d dégâts." % [spell.name, _hit(float(spell.power))])
+		"stun":
+			var damage := _hit(float(spell.power))
+			if not is_over():
+				_set_state(MonsterState.STUNNED, float(spell.duration))
+			_say("%s : %d dégâts, %s est étourdi." % [spell.name, damage, monster.name])
+		"guard":
+			guard_time = float(spell.duration)
+			_say("%s : tu pares les coups." % spell.name)
+		"bleed":
+			_bleed_left += hero_stats().attack * float(spell.power)
+			_bleed_time = float(spell.duration)
+			_wear("weapon")
+			_say("%s : %s saigne." % [spell.name, monster.name])
+
+
+func _next_monster_state() -> void:
+	match monster_state:
+		MonsterState.IDLE:
+			var windup := maxf(WINDUP_MIN, WINDUP_PER_SPEED / _speed(monster.attack_speed))
+			_set_state(MonsterState.WINDUP, windup)
+		MonsterState.WINDUP:
+			_monster_strikes()
+		_:
+			_set_state(MonsterState.IDLE, _idle_duration())
+
+
+func _monster_strikes() -> void:
+	if is_rolling():
+		_say("Esquivé ! %s est ouvert." % monster.name)
+		_set_state(MonsterState.OPEN, OPEN_TIME)
+		return
+	if guard_time > 0.0:
+		_say("Paré ! %s est ouvert." % monster.name)
+		_set_state(MonsterState.OPEN, OPEN_TIME)
+		return
+	var damage := _damage(monster.attack, hero_stats().defense)
+	hero_hp = maxi(0, hero_hp - damage)
+	hurt_flash = 0.25
+	_say("%s te frappe : %d dégâts." % [monster.name, damage])
+	_wear("armor")
 	if hero_hp <= 0:
 		_say("Tu es à terre...")
+	_set_state(MonsterState.IDLE, _idle_duration())
+
+
+## Coup porté au monstre (x `power`, x1,5 s'il est ouvert) ; use l'arme.
+func _hit(power: float) -> int:
+	var damage := _damage(hero_stats().attack * power, monster.defense)
+	if is_open():
+		damage = roundi(damage * OPEN_BONUS)
+	_hurt_monster(damage)
+	hit_flash = 0.15
+	_wear("weapon")
+	return damage
+
+
+func _hurt_monster(damage: int) -> void:
+	monster_hp = maxi(0, monster_hp - damage)
+	if monster_hp == 0:
+		_say("%s est vaincu !" % monster.name)
+
+
+func _update_bleed(delta: float) -> void:
+	if _bleed_time <= 0.0:
+		return
+	var step := minf(delta, _bleed_time)
+	var amount := _bleed_left * step / _bleed_time
+	_bleed_left -= amount
+	_bleed_time -= step
+	# Les PV sont entiers : on retire les dégâts accumulés quand ils font au moins 1.
+	var whole := int(_bleed_left + amount) - int(_bleed_left)
+	if whole > 0:
+		_hurt_monster(whole)
+
+
+func _set_state(state: MonsterState, duration: float) -> void:
+	monster_state = state
+	state_time = duration
+	state_duration = duration
+
+
+func _idle_duration() -> float:
+	return IDLE_PER_SPEED / _speed(monster.attack_speed) * _rng.randf_range(0.7, 1.3)
 
 
 func _damage(attack_stat: float, defense_stat: float) -> int:

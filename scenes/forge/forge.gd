@@ -58,7 +58,12 @@ func start_recipe(recipe_id: String) -> void:
 func _begin_phase() -> void:
 	var phase: Dictionary = _phases[_phase_index]
 	_clear_phase()
-	current_phase = PHASE_TYPES[phase.type].new(Craft.adjust_phase(phase, _metal))
+	var params := Craft.adjust_phase(phase, _metal)
+	# Le martelage passe du lingot à la forme de l'objet (data/shapes.json).
+	var item := Data.get_entry("items", Data.get_entry("recipes", _recipe_id).result)
+	params.shape_from = Data.get_entry("shapes", "ingot").points
+	params.shape_to = Data.get_entry("shapes", item.shape).points
+	current_phase = PHASE_TYPES[phase.type].new(params)
 	current_phase.done.connect(_on_phase_done)
 	phase_area.add_child(current_phase)
 	phase_label.text = "%s (%d/%d)" % [phase.name, _phase_index + 1, _phases.size()]

@@ -27,12 +27,13 @@ await page.mouse.down();
 await wait(1500);
 await page.screenshot({ path: "screenshots/web_forge.png" });
 await page.mouse.up();
-// Donjon : menu > Donjons > Mine abandonnée > Attaquer
+// Donjon : menu > Donjons > Mine abandonnée > ATTAQUE puis Roulade
 await page.goto(url);
 await wait(8000);
 await tap(195, 387); // Donjons
 await tap(195, 180); // Mine abandonnée
-await tap(195, 537); // Attaquer
+await tap(270, 579); // ATTAQUE
+await tap(85, 579); // Roulade
 await page.screenshot({ path: "screenshots/web_donjon.png" });
 await browser.close();
 console.log(errors.length ? "Erreurs :\n" + errors.join("\n") : "Aucune erreur dans la console du navigateur");
