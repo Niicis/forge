@@ -1,7 +1,8 @@
 extends SceneTree
 ## Équilibrage : simule beaucoup d'expéditions dans un donjon avec différents équipements.
 ## godot --headless --path . -s tools/simulation_donjon.gd -- [donjon] [nombre]
-## Stratégie simulée : attaquer, boire une potion sous 20 PV (3 potions), tout enchaîner jusqu'au boss.
+## Stratégie simulée : attaquer, boire une potion sous 20 PV (3 potions),
+## tout enchaîner jusqu'au boss.
 
 const POTION_HEAL := 25
 const SETS := {
