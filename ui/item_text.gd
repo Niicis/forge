@@ -3,6 +3,12 @@ extends RefCounted
 ## Textes affichés pour un objet forgé.
 
 
+## Icône d'un objet forgé (lue dans data/items.json d'après son id), null si inconnue.
+static func icon(item: Dictionary) -> Texture2D:
+	var path: String = Data.get_entry("items", item.get("id", "")).get("icon", "")
+	return load(path) if path != "" else null
+
+
 ## Ex. : "Épée en fer  (qualité ×1.23)  Attaque 12  Vitesse 10  Résistance 18/24"
 static func describe(item: Dictionary) -> String:
 	var parts: PackedStringArray = []

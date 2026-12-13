@@ -37,12 +37,22 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TitleLabel" type="Label" parent="Margin/Box"]
+[node name="TopRow" type="HBoxContainer" parent="Margin/Box"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Margin/Box/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
+
+[node name="BagButton" type="Button" parent="Margin/Box/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 56)
+layout_mode = 2
+text = "Sac"
 
 [node name="MonsterLabel" type="Label" parent="Margin/Box"]
 unique_name_in_owner = true
@@ -93,6 +103,16 @@ layout_mode = 2
 [node name="Spells" type="HBoxContainer" parent="Margin/Box/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="SwapButton" type="Button" parent="Margin/Box/Actions/Spells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+action_mode = 0
+autowrap_mode = 3
+text = "Arme 2"
+expand_icon = true
 
 [node name="Spell1" type="Button" parent="Margin/Box/Actions/Spells"]
 unique_name_in_owner = true
@@ -152,11 +172,11 @@ text = "ATTAQUE"
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ContinueButton" type="Button" parent="Margin/Box/AfterRoom"]
+[node name="HomeButton" type="Button" parent="Margin/Box/AfterRoom"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "Salle suivante"
+text = "Rentrer à la forge avec le butin"
 
 [node name="PotionButton" type="Button" parent="Margin/Box/AfterRoom"]
 unique_name_in_owner = true
@@ -164,11 +184,11 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "Potion"
 
-[node name="HomeButton" type="Button" parent="Margin/Box/AfterRoom"]
+[node name="ContinueButton" type="Button" parent="Margin/Box/AfterRoom"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "Rentrer à la forge avec le butin"
+text = "Salle suivante"
 
 [node name="EndButton" type="Button" parent="Margin/Box"]
 unique_name_in_owner = true

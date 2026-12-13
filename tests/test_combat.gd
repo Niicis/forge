@@ -148,3 +148,15 @@ func test_armor_wears_when_hit() -> String:
 	if hits == 0 or helmet.durability_left != 10 - hits:
 		return "usure %d après %d coups" % [helmet.durability_left, hits]
 	return ""
+
+
+## Changer d'arme en plein combat : nouveaux sorts, pas prêts tout de suite.
+func test_set_gear_changes_spells() -> String:
+	var slash := {"name": "Taille", "type": "strike", "power": 2, "cooldown": 6}
+	var stab := {"name": "Estoc", "type": "strike", "power": 1.5, "cooldown": 3}
+	var combat := Combat.new(BASE, [_sword()], 60, DUMMY, _rng(), [slash])
+	combat.set_gear([_sword()], [stab])
+	if combat.spells[0].name != "Estoc" or combat.can_cast(0):
+		return "sort de la nouvelle arme absent ou prêt trop tôt"
+	_run(combat, func() -> bool: return combat.can_cast(0))
+	return "" if combat.can_cast(0) else "sort jamais prêt"

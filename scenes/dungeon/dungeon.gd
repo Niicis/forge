@@ -6,7 +6,11 @@ extends Control
 ## Mort = butin de l'expédition perdu (l'usure et les potions bues restent).
 
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
+const INVENTORY_SCENE := preload("res://scenes/inventory/inventory.tscn")
 const LOG_LINES := 2
+## Après un combat, les boutons Continuer / Rentrer attendent un peu : sinon un doigt qui
+## tapait encore sur ATTAQUE les touche sans le vouloir.
+const END_LOCK := 1.0
 
 var dungeon: Dictionary
 var room := 0
@@ -14,6 +18,8 @@ var combat: Combat
 var run_loot := {}
 var hero_hp: int
 var _looted := false
+var _end_lock := 0.0
+var _bag: Node = null  ## inventaire ouvert pendant le donjon (le combat est en pause)
 var _rng := RandomNumberGenerator.new()
 @onready var _spell_buttons: Array[Button] = [%Spell1, %Spell2, %Spell3]
 
@@ -26,6 +32,8 @@ func _ready() -> void:
 	hero_hp = int(GameState.hero_stats().hp)
 	%AttackButton.pressed.connect(attack)
 	%RollButton.pressed.connect(roll)
+	%SwapButton.pressed.connect(swap_weapon)
+	%BagButton.pressed.connect(open_bag)
 	for i in _spell_buttons.size():
 		_spell_buttons[i].pressed.connect(cast.bind(i))
 	%PotionButton.pressed.connect(drink_potion)
@@ -36,6 +44,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _bag != null:
+		return  # sac ouvert : tout attend
+	if _end_lock > 0.0:
+		_end_lock = maxf(0.0, _end_lock - delta)
+		_refresh()
 	if not combat.is_over():
 		combat.update(delta)
 		_after_action()
@@ -52,7 +65,7 @@ func next_room() -> void:
 	if room < total_rooms():
 		monster_id = dungeon.monsters[_rng.randi_range(0, dungeon.monsters.size() - 1)]
 	combat = Combat.new(
-		Data.get_entry("hero", "base"), GameState.equipment.values(), hero_hp,
+		Data.get_entry("hero", "base"), GameState.worn_items(), hero_hp,
 		Data.get_entry("monsters", monster_id), _rng, weapon_spells()
 	)
 	%DuelView.combat = combat
@@ -61,7 +74,7 @@ func next_room() -> void:
 
 ## Les 3 sorts de l'arme portée (rien sans arme, ou si elle est brisée).
 static func weapon_spells() -> Array:
-	var weapon: Dictionary = GameState.equipment.get("weapon", {})
+	var weapon := GameState.main_weapon()
 	if weapon.is_empty() or Combat.is_broken(weapon):
 		return []
 	var spells: Array = []
@@ -73,6 +86,34 @@ static func weapon_spells() -> Array:
 func attack() -> void:
 	combat.attack()
 	_after_action()
+
+
+## Prend l'arme 2 en main (l'arme 1 passe en rechange).
+func swap_weapon() -> void:
+	if not GameState.equipment.has("weapon_2"):
+		return
+	GameState.swap_weapons()
+	_apply_gear()
+
+
+func open_bag() -> void:
+	_bag = INVENTORY_SCENE.instantiate()
+	_bag.embedded = true
+	_bag.closed.connect(close_bag)
+	add_child(_bag)
+
+
+func close_bag() -> void:
+	_bag.queue_free()
+	_bag = null
+	_apply_gear()
+
+
+## L'équipement a pu changer : le combat en cours suit (stats, sorts, image du héros).
+func _apply_gear() -> void:
+	combat.set_gear(GameState.worn_items(), weapon_spells())
+	%DuelView.combat = combat
+	_refresh()
 
 
 func roll() -> void:
@@ -116,6 +157,7 @@ func _after_action() -> void:
 	hero_hp = combat.hero_hp
 	if combat.is_over() and not _looted:
 		_looted = true
+		_end_lock = END_LOCK
 		if combat.hero_won():
 			var drops := Loot.roll(combat.monster.loot, _rng)
 			Loot.merge(run_loot, drops)
@@ -162,6 +204,15 @@ func _refresh() -> void:
 	%AfterRoom.visible = won and not boss_room
 	%EndButton.visible = combat.is_over() and (boss_room or not won)
 	%EndButton.text = "Victoire ! Rentrer avec le butin" if won else "Retour à la forge"
+	# Le bouton d'échange montre l'arme de rechange.
+	var spare: Dictionary = GameState.equipment.get("weapon_2", {})
+	%SwapButton.icon = null if spare.is_empty() else ItemText.icon(spare)
+	%SwapButton.text = "Arme 2" if spare.is_empty() else ""
+	%SwapButton.disabled = spare.is_empty() or not combat.can_act()
+	var locked := _end_lock > 0.0
+	for button: Button in [%ContinueButton, %HomeButton, %EndButton]:
+		button.disabled = locked
+	%PotionButton.disabled = %PotionButton.disabled or locked
 	%LootLabel.text = "Butin : " + Loot.describe(run_loot)
 	%GearLabel.text = _gear_text()
 

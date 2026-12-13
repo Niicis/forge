@@ -39,6 +39,10 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
   (`blender -b --factory-startup --python tools/blender/build_sprites.py -- assets/sprites [noms...]`, rendu Cycles
   sur le processeur), puis `godot --headless --path . --import` ; committer les `.png.import`. Chemins dans `data/`
   (`monsters.json` : `sprite` ; `sprites.json` : le héros selon son arme (`hero_sprite` des armes) et le marteau de forge).
+- Icônes des objets et matériaux (`assets/icons/*.png`, + `body.png` = corps de l'écran d'équipement) : même principe avec
+  `tools/blender/build_icons.py` ; chemin dans le champ `icon` de `items.json`, `materials.json`, `consumables.json`.
+- Équipement : emplacements dans `data/slots.json` (`accepts` = le `slot` des objets ; `spare` = arme de rechange, ne compte
+  pas dans les stats, échangée en combat). Voir `GameState.equip()`, `worn_items()`, `main_weapon()`.
 - Écran : taille de base 540 × 540 qui s'étire (`aspect = expand`) : le petit côté fait toujours 540, debout comme couché.
   Tout écran doit tenir sur 540 de large ; boutons d'au moins 56 de haut (doigt).
 

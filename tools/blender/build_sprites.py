@@ -78,6 +78,9 @@ def part(kind, loc, scale, mat, rot=(0, 0, 0), smooth=True, subdiv=0, bevel=0.0,
         "cone": lambda: bpy.ops.mesh.primitive_cone_add(vertices=24),
         "cyl": lambda: bpy.ops.mesh.primitive_cylinder_add(vertices=24),
         "ico": lambda: bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1),
+        "torus": lambda: bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.25),
+        "ingot": lambda: bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1, radius2=0.7,
+                                                         depth=0.5),
     }
     ops[kind]()
     obj = bpy.context.active_object
@@ -137,14 +140,14 @@ def group(name):
     return empty
 
 
-def setup_scene(target_z, ortho, back_view=False):
+def setup_scene(target_z, ortho, back_view=False, tilt=5.0, size=SIZE):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = SAMPLES
     scene.cycles.use_denoising = True
-    scene.render.resolution_x = SIZE
-    scene.render.resolution_y = SIZE
+    scene.render.resolution_x = size
+    scene.render.resolution_y = size
     scene.render.film_transparent = True
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
@@ -172,7 +175,7 @@ def setup_scene(target_z, ortho, back_view=False):
     cam = bpy.data.objects.new("camera", cam_data)
     bpy.context.collection.objects.link(cam)
     scene.camera = cam
-    cam.location = (0, -12, target_z + 5)
+    cam.location = (0, -12, target_z + tilt)
     look_at(cam, (0, 0, target_z))
 
     # Lumière principale chaude devant à gauche, contre-jour froid derrière (silhouette).
@@ -443,4 +446,5 @@ def main():
         print("Rendu :", name)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -80,8 +80,17 @@ func test_references_exist() -> String:
 	for sprite: Dictionary in data.get_table("sprites").values():
 		if not ResourceLoader.exists(sprite.path):
 			missing.append("image " + sprite.path)
+	var accepted: Array = []
+	for slot: Dictionary in data.get_table("slots").values():
+		accepted.append(slot.accepts)
+	for table: String in ["items", "materials", "consumables"]:
+		for entry: Dictionary in data.get_table(table).values():
+			if not ResourceLoader.exists(entry.icon):
+				missing.append("icône " + entry.icon)
 	var items: Dictionary = data.get_table("items")
 	for item_id: String in items:
+		if not items[item_id].slot in accepted:
+			missing.append("emplacement pour " + item_id)
 		for stat: String in items[item_id].stats:
 			if data.get_entry("stats", stat).is_empty():
 				missing.append("stat " + stat)

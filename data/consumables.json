@@ -1,3 +1,3 @@
 {
-	"small_potion": { "name": "Petite potion", "heal": 25 }
+	"small_potion": { "icon": "res://assets/icons/small_potion.png", "name": "Petite potion", "heal": 25 }
 }

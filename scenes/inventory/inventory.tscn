@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://cinventory0001"]
+[gd_scene load_steps=3 format=3 uid="uid://cinventory0001"]
 
 [ext_resource type="Script" path="res://scenes/inventory/inventory.gd" id="1_inv"]
+[ext_resource type="Texture2D" path="res://assets/icons/body.png" id="2_body"]
 
 [node name="Inventory" type="Control"]
 layout_mode = 3
@@ -27,41 +28,68 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="Scroll" type="ScrollContainer" parent="Margin"]
+unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
 [node name="Box" type="VBoxContainer" parent="Margin/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="HeroTitle" type="Label" parent="Margin/Scroll/Box"]
+[node name="TopRow" type="HBoxContainer" parent="Margin/Scroll/Box"]
 layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Scroll/Box/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
-theme_override_font_sizes/font_size = 32
-text = "Toi"
+theme_override_font_sizes/font_size = 30
+text = "Équipement"
+
+[node name="BackButton" type="Button" parent="Margin/Scroll/Box/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 56)
+layout_mode = 2
+text = "Retour au menu"
+
+[node name="BodyPanel" type="Control" parent="Margin/Scroll/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 470)
+layout_mode = 2
+
+[node name="Body" type="TextureRect" parent="Margin/Scroll/Box/BodyPanel"]
+modulate = Color(1, 1, 1, 0.45)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_body")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="HeroLabel" type="Label" parent="Margin/Scroll/Box"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.9, 0.6, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ItemsTitle" type="Label" parent="Margin/Scroll/Box"]
+[node name="SlotTitle" type="Label" parent="Margin/Scroll/Box"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
-theme_override_font_sizes/font_size = 32
-text = "Objets forgés"
-
-[node name="ItemsHint" type="Label" parent="Margin/Scroll/Box"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.6)
-text = "Touche un objet pour l'équiper ou l'enlever."
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
 [node name="ItemsList" type="VBoxContainer" parent="Margin/Scroll/Box"]
@@ -71,16 +99,10 @@ layout_mode = 2
 [node name="MaterialsTitle" type="Label" parent="Margin/Scroll/Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 24
 text = "Matériaux"
 
-[node name="MaterialsLabel" type="Label" parent="Margin/Scroll/Box"]
+[node name="MaterialsList" type="GridContainer" parent="Margin/Scroll/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="BackButton" type="Button" parent="Margin/Scroll/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(240, 56)
-size_flags_horizontal = 0
-text = "Retour au menu"
+columns = 2

@@ -15,7 +15,7 @@ func _legend() -> Dictionary:
 func test_full_run_to_the_boss_banks_loot() -> String:
 	var tree := Engine.get_main_loop() as SceneTree
 	var saved_equipment: Dictionary = GameState.equipment
-	GameState.equipment = {"weapon": _legend()}
+	GameState.equipment = {"weapon_1": _legend()}
 	GameState.current_dungeon = "old_mine"
 	var steel_before := GameState.inventory.count("steel_ingot")
 	var dungeon: Node = DUNGEON_SCENE.instantiate()
@@ -67,4 +67,49 @@ func test_death_loses_run_loot() -> String:
 		return "le héros à 1 PV sans réagir aurait dû perdre"
 	if GameState.inventory.count("steel_ingot") != steel_before:
 		return "butin gardé malgré la mort"
+	return ""
+
+
+## Après une victoire, Continuer / Rentrer restent bloqués un instant (doigt encore sur ATTAQUE).
+func test_end_buttons_wait_after_a_fight() -> String:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved_equipment: Dictionary = GameState.equipment
+	GameState.equipment = {"weapon_1": _legend()}
+	GameState.current_dungeon = "old_mine"
+	var dungeon: Node = DUNGEON_SCENE.instantiate()
+	tree.root.add_child(dungeon)
+	dungeon.attack()
+	var locked: bool = dungeon.get_node("%HomeButton").disabled
+	dungeon._process(1.1)
+	var unlocked: bool = not dungeon.get_node("%HomeButton").disabled
+	dungeon.free()
+	GameState.equipment = saved_equipment
+	if not locked:
+		return "Rentrer touchable tout de suite après la victoire"
+	return "" if unlocked else "Rentrer toujours bloqué après l'attente"
+
+
+## Le sac met le combat en pause ; l'arme 2 prend la place de l'arme 1 (et ses sorts).
+func test_bag_pauses_and_swap_changes_spells() -> String:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved_equipment: Dictionary = GameState.equipment
+	var dagger := _legend().merged({"id": "copper_dagger", "name": "Dague d'essai"}, true)
+	GameState.equipment = {"weapon_1": _legend(), "weapon_2": dagger}
+	GameState.current_dungeon = "old_mine"
+	var dungeon: Node = DUNGEON_SCENE.instantiate()
+	tree.root.add_child(dungeon)
+	dungeon.open_bag()
+	var state_time: float = dungeon.combat.state_time
+	dungeon._process(0.5)
+	var paused: bool = dungeon.combat.state_time == state_time
+	dungeon.close_bag()
+	dungeon.swap_weapon()
+	var spell: String = dungeon.combat.spells[0].name
+	var held: String = GameState.main_weapon().name
+	dungeon.free()
+	GameState.equipment = saved_equipment
+	if not paused:
+		return "le combat continue sac ouvert"
+	if held != "Dague d'essai" or spell != "Estoc éclair":
+		return "échange raté : %s, sort %s" % [held, spell]
 	return ""

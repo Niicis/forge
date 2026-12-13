@@ -1,0 +1,11 @@
+{
+	"head": { "name": "Casque", "accepts": "head", "x": 0.5, "y": 0.1 },
+	"chest": { "name": "Torse", "accepts": "chest", "x": 0.5, "y": 0.35 },
+	"legs": { "name": "Jambes", "accepts": "legs", "x": 0.5, "y": 0.62 },
+	"boots": { "name": "Bottes", "accepts": "boots", "x": 0.5, "y": 0.88 },
+	"arms": { "name": "Bras", "accepts": "arms", "x": 0.13, "y": 0.22 },
+	"weapon_1": { "name": "Arme 1", "accepts": "weapon", "x": 0.13, "y": 0.5 },
+	"ring": { "name": "Anneau", "accepts": "ring", "x": 0.13, "y": 0.78 },
+	"weapon_2": { "name": "Arme 2", "accepts": "weapon", "x": 0.87, "y": 0.36, "spare": true },
+	"shield": { "name": "Bouclier", "accepts": "shield", "x": 0.87, "y": 0.64 }
+}

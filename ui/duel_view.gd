@@ -18,7 +18,7 @@ var _hero_texture: Texture2D
 
 ## Le héros tient l'arme qu'il porte (data/items.json : hero_sprite) ; mains nues sinon.
 static func hero_sprite() -> String:
-	var weapon: Dictionary = GameState.equipment.get("weapon", {})
+	var weapon := GameState.main_weapon()
 	if weapon.is_empty() or Combat.is_broken(weapon):
 		return "hero"
 	return Data.get_entry("items", weapon.id).get("hero_sprite", "hero")

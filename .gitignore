@@ -6,3 +6,4 @@
 # Captures d'écran de vérification
 /screenshots/
 CLAUDE.local.md
+__pycache__/

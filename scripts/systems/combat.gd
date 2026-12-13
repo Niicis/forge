@@ -22,6 +22,8 @@ const WINDUP_MIN := 0.7  ## ... jamais moins (le temps de réagir sur un télép
 const IDLE_PER_SPEED := 12.0  ## attente du monstre entre deux coups (±30 %)
 const OPEN_TIME := 0.9
 const OPEN_BONUS := 1.5
+const SWAP_RECOVERY := 0.6  ## temps pour changer d'arme
+const SWAP_SPELL_DELAY := 2.0  ## les sorts de la nouvelle arme ne sont pas prêts tout de suite
 
 var hero_hp: int
 var monster: Dictionary  ## entrée de data/monsters.json
@@ -110,6 +112,19 @@ func can_roll() -> bool:
 
 func can_cast(slot: int) -> bool:
 	return slot < spells.size() and cooldowns[slot] <= 0.0 and can_act()
+
+
+## Équipement changé en plein combat (arme échangée, sac ouvert).
+## Si l'arme a changé (autres sorts), on perd un instant et ses sorts se chargent.
+func set_gear(equipment: Array, weapon_spells: Array) -> void:
+	_equipment = equipment
+	if weapon_spells == spells:
+		return
+	spells = weapon_spells
+	cooldowns.clear()
+	for spell in spells:
+		cooldowns.append(SWAP_SPELL_DELAY)
+	recovery = maxf(recovery, SWAP_RECOVERY)
 
 
 func update(delta: float) -> void:

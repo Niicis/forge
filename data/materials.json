@@ -1,20 +1,20 @@
 {
 	"copper_ore": {
-		"name": "Minerai de cuivre", "rarity": "normal", "sources": [],
+		"icon": "res://assets/icons/copper_ore.png", "name": "Minerai de cuivre", "rarity": "normal", "sources": [],
 		"properties": { "hardness": 1, "flexibility": 4, "density": 3 }
 	},
 	"iron_ore": {
-		"name": "Minerai de fer", "rarity": "normal", "sources": [],
+		"icon": "res://assets/icons/iron_ore.png", "name": "Minerai de fer", "rarity": "normal", "sources": [],
 		"properties": { "hardness": 3, "flexibility": 3, "density": 3 }
 	},
 	"silver_ingot": {
-		"name": "Lingot d'argent", "rarity": "rare", "sources": [],
+		"icon": "res://assets/icons/silver_ingot.png", "name": "Lingot d'argent", "rarity": "rare", "sources": [],
 		"properties": { "hardness": 2, "flexibility": 3, "density": 4 }
 	},
 	"steel_ingot": {
-		"name": "Lingot d'acier", "rarity": "rare", "sources": [],
+		"icon": "res://assets/icons/steel_ingot.png", "name": "Lingot d'acier", "rarity": "rare", "sources": [],
 		"properties": { "hardness": 5, "flexibility": 2, "density": 3 }
 	},
-	"wolf_fang": { "name": "Croc de loup", "rarity": "normal", "sources": [] },
-	"ember_stone": { "name": "Pierre de braise", "rarity": "rare", "sources": [] }
+	"wolf_fang": { "icon": "res://assets/icons/wolf_fang.png", "name": "Croc de loup", "rarity": "normal", "sources": [] },
+	"ember_stone": { "icon": "res://assets/icons/ember_stone.png", "name": "Pierre de braise", "rarity": "rare", "sources": [] }
 }

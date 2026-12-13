@@ -1,40 +1,137 @@
 extends Control
-## Inventaire : stats du héros, objets forgés (toucher = équiper / enlever), matériaux.
+## Inventaire : le corps du héros avec ses emplacements autour (data/slots.json), puis les objets
+## qui vont dans l'emplacement choisi (toucher = porter / enlever), puis les matériaux.
+## Ouvert depuis le menu, ou en combat (`embedded` : le bouton du haut émet `closed`).
+
+signal closed
 
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
+const SLOT_SIZE := Vector2(84, 84)
+const ICON_WIDTH := 52
+const SELECTED := Color(1, 0.75, 0.35)
+const BROKEN := Color(1, 0.45, 0.45)
+
+var embedded := false
+var selected_slot := "weapon_1"
+var _slot_buttons: Dictionary = {}  ## emplacement -> Button
 
 
 func _ready() -> void:
-	%BackButton.pressed.connect(get_tree().change_scene_to_file.bind(MENU_SCENE))
+	if embedded:
+		%BackButton.text = "Retour au combat"
+	%BackButton.pressed.connect(_on_back)
+	for slot_id: String in Data.get_table("slots"):
+		var button := Button.new()
+		button.size = SLOT_SIZE
+		button.expand_icon = true
+		button.clip_text = true
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.add_theme_font_size_override("font_size", 15)
+		button.pressed.connect(select_slot.bind(slot_id))
+		%BodyPanel.add_child(button)
+		_slot_buttons[slot_id] = button
+	%BodyPanel.resized.connect(_place_slots)
+	_place_slots()
+	refresh()
+
+
+func select_slot(slot_id: String) -> void:
+	selected_slot = slot_id
+	refresh()
+
+
+## Toucher un objet de la liste : il va dans l'emplacement choisi (ou en sort s'il y était).
+func use_item(item: Dictionary) -> void:
+	if GameState.slot_of(item) == selected_slot:
+		GameState.unequip(selected_slot)
+	else:
+		GameState.equip(item, selected_slot)
 	refresh()
 
 
 func refresh() -> void:
+	var slots := Data.get_table("slots")
+	for slot_id: String in _slot_buttons:
+		var button: Button = _slot_buttons[slot_id]
+		var item: Dictionary = GameState.equipment.get(slot_id, {})
+		button.icon = null if item.is_empty() else ItemText.icon(item)
+		button.text = slots[slot_id].name if item.is_empty() else ""
+		button.modulate = SELECTED if slot_id == selected_slot else Color.WHITE
+		if not item.is_empty() and Combat.is_broken(item):
+			button.modulate = BROKEN
 	%HeroLabel.text = ItemText.hero_text(GameState.hero_stats())
-	var inventory: Inventory = GameState.inventory
-	for child in %ItemsList.get_children():
-		%ItemsList.remove_child(child)
-		child.queue_free()
-	for item in inventory.items:
+	var slot: Dictionary = slots[selected_slot]
+	%SlotTitle.text = slot.name + (" (arme de rechange)" if slot.get("spare", false) else "")
+	_fill_items(slot.accepts)
+	_fill_materials()
+
+
+func _fill_items(accepts: String) -> void:
+	_clear(%ItemsList)
+	var slots := Data.get_table("slots")
+	for item: Dictionary in GameState.inventory.items:
+		if item.slot != accepts:
+			continue
 		var button := Button.new()
-		button.custom_minimum_size.y = 56
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size.y = 64
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var mark := "[Équipé] " if GameState.is_equipped(item) else ""
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.icon = ItemText.icon(item)
+		button.add_theme_constant_override("icon_max_width", ICON_WIDTH)
+		var worn_in := GameState.slot_of(item)
+		var mark := "" if worn_in == "" else "[%s] " % slots[worn_in].name
 		button.text = mark + ItemText.describe(item)
-		button.pressed.connect(_toggle.bind(item))
+		button.pressed.connect(use_item.bind(item))
 		%ItemsList.add_child(button)
-	if inventory.items.is_empty():
+	if %ItemsList.get_child_count() == 0:
 		var empty := Label.new()
-		empty.text = "Rien pour l'instant : va forger !"
+		empty.text = "Aucun objet pour cet emplacement : va le forger !"
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		%ItemsList.add_child(empty)
-	var lines: PackedStringArray = []
+
+
+func _fill_materials() -> void:
+	_clear(%MaterialsList)
+	var inventory: Inventory = GameState.inventory
 	for id: String in inventory.materials:
-		if inventory.count(id) > 0:
-			lines.append("%s × %d" % [Data.display_name(id), inventory.count(id)])
-	%MaterialsLabel.text = "\n".join(lines)
+		if inventory.count(id) <= 0:
+			continue
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var icon := TextureRect.new()
+		icon.texture = load(Data.stack_entry(id).icon)
+		icon.custom_minimum_size = Vector2(44, 44)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var label := Label.new()
+		label.text = "%s × %d" % [Data.display_name(id), inventory.count(id)]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.add_theme_font_size_override("font_size", 18)
+		row.add_child(icon)
+		row.add_child(label)
+		%MaterialsList.add_child(row)
 
 
-func _toggle(item: Dictionary) -> void:
-	GameState.toggle_equip(item)
-	refresh()
+func _place_slots() -> void:
+	var slots := Data.get_table("slots")
+	var area: Vector2 = %BodyPanel.size
+	for slot_id: String in _slot_buttons:
+		var button: Button = _slot_buttons[slot_id]
+		button.size = SLOT_SIZE
+		button.position = Vector2(slots[slot_id].x, slots[slot_id].y) * area - SLOT_SIZE / 2.0
+		# Pas de débordement sur un écran étroit.
+		button.position.x = clampf(button.position.x, 0.0, maxf(0.0, area.x - SLOT_SIZE.x))
+
+
+func _on_back() -> void:
+	if embedded:
+		closed.emit()
+	else:
+		get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _clear(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()

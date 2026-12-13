@@ -4,5 +4,10 @@
 	"copper_dagger": { "result": "copper_dagger", "metal": "copper_ore", "materials": { "copper_ore": 2 }, "forge_level": 1 },
 	"fang_axe": { "result": "fang_axe", "metal": "iron_ore", "materials": { "iron_ore": 2, "wolf_fang": 2 }, "forge_level": 1 },
 	"iron_helmet": { "result": "iron_helmet", "metal": "iron_ore", "materials": { "iron_ore": 2, "copper_ore": 1 }, "forge_level": 1 },
-	"silver_chestplate": { "result": "silver_chestplate", "metal": "silver_ingot", "materials": { "silver_ingot": 3, "ember_stone": 1 }, "forge_level": 1 }
+	"silver_chestplate": { "result": "silver_chestplate", "metal": "silver_ingot", "materials": { "silver_ingot": 3, "ember_stone": 1 }, "forge_level": 1 },
+	"iron_bracers": { "result": "iron_bracers", "metal": "iron_ore", "materials": { "iron_ore": 2 }, "forge_level": 1 },
+	"copper_ring": { "result": "copper_ring", "metal": "copper_ore", "materials": { "copper_ore": 3 }, "forge_level": 1 },
+	"iron_shield": { "result": "iron_shield", "metal": "iron_ore", "materials": { "iron_ore": 3 }, "forge_level": 1 },
+	"iron_greaves": { "result": "iron_greaves", "metal": "iron_ore", "materials": { "iron_ore": 3 }, "forge_level": 1 },
+	"iron_boots": { "result": "iron_boots", "metal": "iron_ore", "materials": { "iron_ore": 2, "copper_ore": 1 }, "forge_level": 1 }
 }

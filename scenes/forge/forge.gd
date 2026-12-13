@@ -39,6 +39,9 @@ func _fit_to_screen() -> void:
 	%Left.visible = _recipe_id.is_empty() or not %Columns.vertical
 	phase_area.visible = not _recipe_id.is_empty()
 	%MetalLabel.visible = not _recipe_id.is_empty()
+	# Téléphone debout, pas de forge en cours : la liste des recettes prend la hauteur.
+	var idle_portrait: bool = %Columns.vertical and _recipe_id.is_empty()
+	$Margin/Columns/Right.size_flags_vertical = SIZE_FILL if idle_portrait else SIZE_EXPAND_FILL
 
 
 func start_recipe(recipe_id: String) -> void:
@@ -116,10 +119,12 @@ func _fill_recipes() -> void:
 	for recipe_id: String in recipes:
 		var recipe: Dictionary = recipes[recipe_id]
 		var button := Button.new()
+		var item := Data.get_entry("items", recipe.result)
 		button.custom_minimum_size.y = 64
-		button.text = "%s\n%s" % [
-			Data.get_entry("items", recipe.result).name, _cost_text(recipe.materials)
-		]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.icon = load(item.icon)
+		button.add_theme_constant_override("icon_max_width", 52)
+		button.text = "%s\n%s" % [item.name, _cost_text(recipe.materials)]
 		button.disabled = not GameState.inventory.has_all(recipe.materials)
 		button.pressed.connect(start_recipe.bind(recipe_id))
 		recipe_list.add_child(button)

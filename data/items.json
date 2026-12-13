@@ -1,8 +1,13 @@
 {
-	"iron_sword": {"name": "Épée en fer", "type": "weapon", "slot": "weapon", "stats": {"attack": 10, "attack_speed": 10, "durability": 60}, "spells": ["power_slash", "pommel_bash", "iron_guard"], "hero_sprite": "hero_sword", "shape": "sword"},
-	"steel_sword": {"name": "Épée en acier", "type": "weapon", "slot": "weapon", "stats": {"attack": 10, "attack_speed": 10, "durability": 60}, "spells": ["power_slash", "pommel_bash", "iron_guard"], "hero_sprite": "hero_sword", "shape": "sword"},
-	"copper_dagger": {"name": "Dague en cuivre", "type": "weapon", "slot": "weapon", "stats": {"attack": 7, "attack_speed": 14, "durability": 36}, "spells": ["quick_stab", "venom_edge", "feint"], "hero_sprite": "hero_dagger", "shape": "dagger"},
-	"fang_axe": {"name": "Hache à crocs", "type": "weapon", "slot": "weapon", "stats": {"attack": 14, "attack_speed": 7, "durability": 54}, "spells": ["cleave", "savage_bite", "iron_guard"], "hero_sprite": "hero_axe", "shape": "axe"},
-	"iron_helmet": {"name": "Casque en fer", "type": "armor", "slot": "head", "stats": {"defense": 5, "durability": 25}, "shape": "helmet"},
-	"silver_chestplate": {"name": "Plastron d'argent", "type": "armor", "slot": "chest", "stats": {"defense": 12, "durability": 30}, "shape": "chestplate"}
+	"iron_sword": {"name": "Épée en fer", "type": "weapon", "slot": "weapon", "stats": {"attack": 10, "attack_speed": 10, "durability": 60}, "spells": ["power_slash", "pommel_bash", "iron_guard"], "hero_sprite": "hero_sword", "shape": "sword", "icon": "res://assets/icons/iron_sword.png"},
+	"steel_sword": {"name": "Épée en acier", "type": "weapon", "slot": "weapon", "stats": {"attack": 10, "attack_speed": 10, "durability": 60}, "spells": ["power_slash", "pommel_bash", "iron_guard"], "hero_sprite": "hero_sword", "shape": "sword", "icon": "res://assets/icons/steel_sword.png"},
+	"copper_dagger": {"name": "Dague en cuivre", "type": "weapon", "slot": "weapon", "stats": {"attack": 7, "attack_speed": 14, "durability": 36}, "spells": ["quick_stab", "venom_edge", "feint"], "hero_sprite": "hero_dagger", "shape": "dagger", "icon": "res://assets/icons/copper_dagger.png"},
+	"fang_axe": {"name": "Hache à crocs", "type": "weapon", "slot": "weapon", "stats": {"attack": 14, "attack_speed": 7, "durability": 54}, "spells": ["cleave", "savage_bite", "iron_guard"], "hero_sprite": "hero_axe", "shape": "axe", "icon": "res://assets/icons/fang_axe.png"},
+	"iron_helmet": {"name": "Casque en fer", "type": "armor", "slot": "head", "stats": {"defense": 5, "durability": 25}, "shape": "helmet", "icon": "res://assets/icons/iron_helmet.png"},
+	"silver_chestplate": {"name": "Plastron d'argent", "type": "armor", "slot": "chest", "stats": {"defense": 12, "durability": 30}, "shape": "chestplate", "icon": "res://assets/icons/silver_chestplate.png"},
+	"iron_bracers": {"name": "Brassards en fer", "type": "armor", "slot": "arms", "stats": {"attack": 1, "defense": 3, "durability": 25}, "shape": "bracers", "icon": "res://assets/icons/iron_bracers.png"},
+	"copper_ring": {"name": "Anneau de cuivre", "type": "accessory", "slot": "ring", "stats": {"attack": 2, "attack_speed": 2}, "shape": "ring", "icon": "res://assets/icons/copper_ring.png"},
+	"iron_shield": {"name": "Bouclier en fer", "type": "armor", "slot": "shield", "stats": {"defense": 7, "durability": 30}, "shape": "shield", "icon": "res://assets/icons/iron_shield.png"},
+	"iron_greaves": {"name": "Jambières en fer", "type": "armor", "slot": "legs", "stats": {"defense": 4, "durability": 25}, "shape": "greaves", "icon": "res://assets/icons/iron_greaves.png"},
+	"iron_boots": {"name": "Bottes ferrées", "type": "armor", "slot": "boots", "stats": {"defense": 2, "attack_speed": 2, "durability": 20}, "shape": "boots", "icon": "res://assets/icons/iron_boots.png"}
 }

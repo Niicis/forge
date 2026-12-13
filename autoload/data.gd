@@ -6,14 +6,15 @@ const DATA_DIR := "res://data/"
 
 ## Champs obligatoires de chaque entrée, par table. Une table absente d'ici n'est pas vérifiée.
 const REQUIRED_FIELDS := {
-	"materials": ["name", "rarity"],
-	"items": ["name", "type", "slot", "stats", "shape"],
+	"materials": ["name", "rarity", "icon"],
+	"items": ["name", "type", "slot", "stats", "shape", "icon"],
+	"slots": ["name", "accepts", "x", "y"],
 	"shapes": ["points"],
 	"spells": ["name", "type", "cooldown"],
 	"recipes": ["result", "metal", "materials", "forge_level"],
 	"metal_properties": ["name", "stat_bonus"],
 	"hero": ["hp", "attack", "defense", "attack_speed"],
-	"consumables": ["name", "heal"],
+	"consumables": ["name", "heal", "icon"],
 	"monsters": ["name", "sprite", "hp", "attack", "defense", "attack_speed", "loot"],
 	"sprites": ["path"],
 	"dungeons": ["name", "monsters", "boss", "rooms", "recommended_level"],
@@ -54,10 +55,15 @@ func get_entry(table: String, id: String) -> Dictionary:
 
 ## Nom affiché d'un objet qui s'empile dans l'inventaire (matériau ou consommable).
 func display_name(id: String) -> String:
+	return stack_entry(id).get("name", id)
+
+
+## Entrée d'un matériau ou d'une potion (ce qui s'empile dans l'inventaire), {} sinon.
+func stack_entry(id: String) -> Dictionary:
 	for table: String in ["materials", "consumables"]:
 		if get_table(table).has(id):
-			return get_table(table)[id].name
-	return id
+			return get_table(table)[id]
+	return {}
 
 
 func _load_table(dir: String, file: String) -> void:
