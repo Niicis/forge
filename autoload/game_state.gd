@@ -3,7 +3,14 @@ extends Node
 ## Démarre avec data/starting_inventory.json.
 ## Emplacements d'équipement : data/slots.json (casque, torse, bras, anneau, armes 1 et 2...).
 ## L'arme 1 est celle qu'on tient ; l'arme 2 (« spare ») attend, on l'échange en combat.
+## Sauvegarde dans user:// (JSON, avec un numéro de version), sauf quand le jeu est lancé
+## par un script (-s : tests, captures, simulation) pour ne pas toucher à la vraie partie.
 
+const SAVE_PATH := "user://sauvegarde.json"
+const SAVE_VERSION := 1
+
+## "" = pas de sauvegarde.
+var save_path := SAVE_PATH
 var inventory := Inventory.new()
 ## Objets portés : emplacement (id de data/slots.json) -> objet forgé
 ## (le même Dictionary que dans l'inventaire).
@@ -12,9 +19,61 @@ var current_dungeon := ""
 
 
 func _ready() -> void:
+	var args := OS.get_cmdline_args()
+	if "-s" in args or "--script" in args:
+		save_path = ""
+	if save_path != "" and FileAccess.file_exists(save_path):
+		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		if saved is Dictionary and from_dict(saved):
+			return
+		push_warning("Sauvegarde illisible, nouvelle partie.")
 	var start := Data.get_table("starting_inventory")
 	for material_id: String in start:
 		inventory.add_material(material_id, int(start[material_id].count))
+
+
+func save() -> void:
+	if save_path == "":
+		return
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		push_warning("Sauvegarde impossible : %s" % error_string(FileAccess.get_open_error()))
+		return
+	file.store_string(JSON.stringify(to_dict()))
+
+
+## Équipement noté par la place de l'objet dans la liste (c'est le même Dictionary).
+func to_dict() -> Dictionary:
+	var worn := {}
+	for slot_id: String in equipment:
+		worn[slot_id] = inventory.items.find(equipment[slot_id])
+	return {
+		"version": SAVE_VERSION, "materials": inventory.materials,
+		"items": inventory.items, "equipment": worn,
+	}
+
+
+## Renvoie false si les données ne ressemblent pas à une sauvegarde.
+func from_dict(saved: Dictionary) -> bool:
+	if int(saved.get("version", 0)) != SAVE_VERSION:
+		return false
+	inventory = Inventory.new()
+	equipment = {}
+	for id: String in saved.get("materials", {}):
+		inventory.add_material(id, int(saved.materials[id]))
+	for item: Dictionary in saved.get("items", []):
+		# JSON ne garde que des flottants : les stats et l'usure redeviennent entières.
+		for stat: String in item.get("stats", {}):
+			item.stats[stat] = int(item.stats[stat])
+		if item.has("durability_left"):
+			item.durability_left = int(item.durability_left)
+		inventory.items.append(item)
+	var worn: Dictionary = saved.get("equipment", {})
+	for slot_id: String in worn:
+		var index := int(worn[slot_id])
+		if index >= 0 and index < inventory.items.size():
+			equip(inventory.items[index], slot_id)
+	return true
 
 
 func is_equipped(item: Dictionary) -> bool:

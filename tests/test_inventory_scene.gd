@@ -35,3 +35,31 @@ func test_slot_lists_its_items_and_equips_them() -> String:
 	if worn != "head" or slot_icon == null:
 		return "casque pas porté ou icône absente"
 	return ""
+
+
+## Un objet d'un autre emplacement est quand même listé, et le toucher le porte dans le sien.
+func test_other_items_are_listed_and_equip_in_their_slot() -> String:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved_equipment: Dictionary = GameState.equipment
+	GameState.equipment = {}
+	var boots := {
+		"id": "iron_boots", "name": "Bottes d'essai", "type": "armor", "slot": "boots",
+		"quality": 1.0, "stats": {"defense": 2},
+	}
+	GameState.inventory.items.append(boots)
+	var screen: Node = INVENTORY_SCENE.instantiate()
+	tree.root.add_child(screen)
+	screen.select_slot("weapon_1")
+	var button: Button = null
+	for child in screen.get_node("%ItemsList").get_children():
+		if child is Button and "Bottes d'essai" in child.text:
+			button = child
+	if button != null:
+		button.pressed.emit()
+	var worn := GameState.slot_of(boots)
+	screen.free()
+	GameState.inventory.items.erase(boots)
+	GameState.equipment = saved_equipment
+	if button == null:
+		return "les bottes ne sont pas listées depuis l'emplacement Arme 1"
+	return "" if worn == "boots" else "bottes portées en « %s »" % worn

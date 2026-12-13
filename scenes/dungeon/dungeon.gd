@@ -144,6 +144,7 @@ func drink_potion() -> void:
 ## Rentre à la forge : le butin de l'expédition va dans l'inventaire (sauf si on est mort).
 func go_home() -> void:
 	bank_loot()
+	GameState.save()
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 

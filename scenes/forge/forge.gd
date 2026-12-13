@@ -88,6 +88,7 @@ func _finish() -> void:
 	var item := Data.get_entry("items", recipe.result)
 	var metal_mults := Craft.metal_multipliers(_metal, Data.get_table("metal_properties"))
 	var crafted := Craft.craft(recipe, item, Craft.quality(_scores), GameState.inventory, metal_mults)
+	GameState.save()
 	_recipe_id = ""
 	_clear_phase()
 	_fit_to_screen()

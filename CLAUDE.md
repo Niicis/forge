@@ -45,6 +45,8 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
   (une fonction par donjon, liste `BACKGROUNDS`) ; chemin dans le champ `background` de `dungeons.json`.
 - Équipement : emplacements dans `data/slots.json` (`accepts` = le `slot` des objets ; `spare` = arme de rechange, ne compte
   pas dans les stats, échangée en combat). Voir `GameState.equip()`, `worn_items()`, `main_weapon()`.
+- Sauvegarde : `GameState.save()` → `user://sauvegarde.json` (`SAVE_VERSION`, `to_dict()` / `from_dict()`), appelée après
+  un craft, un changement d'équipement et au retour de donjon ; jamais quand le jeu est lancé par `-s` (tests, captures).
 - Guide des actions (bouton du menu) : `data/guide.json` (une section `title` + `text` par entrée, dans l'ordre du
   fichier) ; à tenir à jour quand une action, un écran ou une règle visible change.
 - Écran : taille de base 540 × 540 qui s'étire (`aspect = expand`) : le petit côté fait toujours 540, debout comme couché.

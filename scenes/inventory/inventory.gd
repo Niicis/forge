@@ -1,6 +1,7 @@
 extends Control
 ## Inventaire : le corps du héros avec ses emplacements autour (data/slots.json), puis les objets
 ## qui vont dans l'emplacement choisi (toucher = porter / enlever), puis les matériaux.
+## Les autres objets forgés suivent, sous « Autres objets ».
 ## Ouvert depuis le menu, ou en combat (`embedded` : le bouton du haut émet `closed`).
 
 signal closed
@@ -41,11 +42,15 @@ func select_slot(slot_id: String) -> void:
 
 
 ## Toucher un objet de la liste : il va dans l'emplacement choisi (ou en sort s'il y était).
+## Un objet d'un autre emplacement va dans le sien (le premier : une arme va en « Arme 1 »).
 func use_item(item: Dictionary) -> void:
+	if not selected_slot in GameState.slots_for(item):
+		selected_slot = GameState.slots_for(item)[0]
 	if GameState.slot_of(item) == selected_slot:
 		GameState.unequip(selected_slot)
 	else:
 		GameState.equip(item, selected_slot)
+	GameState.save()
 	refresh()
 
 
@@ -68,26 +73,39 @@ func refresh() -> void:
 
 func _fill_items(accepts: String) -> void:
 	_clear(%ItemsList)
-	var slots := Data.get_table("slots")
+	var others: Array[Dictionary] = []
 	for item: Dictionary in GameState.inventory.items:
-		if item.slot != accepts:
-			continue
-		var button := Button.new()
-		button.custom_minimum_size.y = 64
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.icon = ItemText.icon(item)
-		button.add_theme_constant_override("icon_max_width", ICON_WIDTH)
-		var worn_in := GameState.slot_of(item)
-		var mark := "" if worn_in == "" else "[%s] " % slots[worn_in].name
-		button.text = mark + ItemText.describe(item)
-		button.pressed.connect(use_item.bind(item))
-		%ItemsList.add_child(button)
+		if item.slot == accepts:
+			%ItemsList.add_child(_item_button(item))
+		else:
+			others.append(item)
 	if %ItemsList.get_child_count() == 0:
 		var empty := Label.new()
 		empty.text = "Aucun objet pour cet emplacement : va le forger !"
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		%ItemsList.add_child(empty)
+	if not others.is_empty():
+		var title := Label.new()
+		title.text = "Autres objets"
+		title.add_theme_color_override("font_color", SELECTED)
+		%ItemsList.add_child(title)
+		for item in others:
+			%ItemsList.add_child(_item_button(item))
+
+
+func _item_button(item: Dictionary) -> Button:
+	var slots := Data.get_table("slots")
+	var button := Button.new()
+	button.custom_minimum_size.y = 64
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.icon = ItemText.icon(item)
+	button.add_theme_constant_override("icon_max_width", ICON_WIDTH)
+	var worn_in := GameState.slot_of(item)
+	var mark := "" if worn_in == "" else "[%s] " % slots[worn_in].name
+	button.text = mark + ItemText.describe(item)
+	button.pressed.connect(use_item.bind(item))
+	return button
 
 
 func _fill_materials() -> void:

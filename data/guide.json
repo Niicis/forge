@@ -21,7 +21,7 @@
 	},
 	"inventory": {
 		"title": "Inventaire",
-		"text": "Touche une case du corps (casque, bras, torse, anneau, bouclier, jambes, bottes, arme 1, arme 2), puis un objet pour l'y mettre. L'arme 1 est celle en main ; l'arme 2 est une arme de rechange (elle ne compte pas dans tes statistiques)."
+		"text": "Tous tes objets forgés y sont : ceux de la case choisie d'abord, puis « Autres objets ». Touche un objet pour le porter (il va dans sa case) ; touche une case du corps (casque, bras, torse, anneau, bouclier, jambes, bottes, arme 1, arme 2) pour voir ce qui peut y aller. L'arme 1 est celle en main ; l'arme 2 est une arme de rechange (elle ne compte pas dans tes statistiques)."
 	},
 	"dungeons": {
 		"title": "Donjons",
@@ -50,5 +50,9 @@
 	"wear": {
 		"title": "Usure",
 		"text": "Les armes s'usent quand elles frappent, les armures quand tu es touché. Un objet cassé ne compte plus : forge-en un nouveau."
+	},
+	"save": {
+		"title": "Sauvegarde",
+		"text": "La partie est sauvegardée toute seule après chaque objet forgé, chaque changement d'équipement et chaque retour de donjon. Une expédition en cours n'est pas sauvegardée."
 	}
 }

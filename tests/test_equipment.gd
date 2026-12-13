@@ -1,5 +1,7 @@
 extends RefCounted
-## Tests de l'équipement (GameState) : emplacements, armes 1 et 2.
+## Tests de l'équipement (GameState) : emplacements, armes 1 et 2, sauvegarde.
+
+const GameStateScript := preload("res://autoload/game_state.gd")
 
 
 func _item(slot: String, name: String = "Objet") -> Dictionary:
@@ -45,3 +47,30 @@ func test_spare_weapon_does_not_count() -> String:
 		GameState.equip(spare, "weapon_2")
 		var attack: int = GameState.hero_stats().attack
 		return "" if attack == int(Data.get_entry("hero", "base").attack) else "rechange comptée")
+
+
+## Sauvegarde puis rechargement (en passant par le texte JSON, comme le vrai fichier).
+func test_save_round_trip() -> String:
+	var source: Node = GameStateScript.new()
+	source.inventory.add_material("iron_ore", 3)
+	var sword := {
+		"id": "iron_sword", "name": "Épée", "type": "weapon", "slot": "weapon",
+		"quality": 1.1, "stats": {"attack": 7, "durability": 20}, "durability_left": 12,
+	}
+	source.inventory.items.append(sword)
+	source.equip(sword, "weapon_2")
+	var text := JSON.stringify(source.to_dict())
+	source.free()
+	var loaded: Node = GameStateScript.new()
+	var ok: bool = loaded.from_dict(JSON.parse_string(text))
+	var items: Array[Dictionary] = loaded.inventory.items
+	var worn: Dictionary = loaded.equipment.get("weapon_2", {})
+	var ore: int = loaded.inventory.count("iron_ore")
+	loaded.free()
+	if not ok or items.size() != 1 or ore != 3:
+		return "inventaire mal relu"
+	if not is_same(worn, items[0]):
+		return "l'épée n'est plus portée en arme 2"
+	if typeof(items[0].stats.attack) != TYPE_INT or items[0].durability_left != 12:
+		return "stats ou usure pas redevenues entières"
+	return ""
