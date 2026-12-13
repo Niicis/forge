@@ -1,0 +1,32 @@
+# CLAUDE.md - Jeu de forge (Godot 4)
+
+## Projet
+
+RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à la main des armes et armures (rangs normal à mythique, effets multiples, panoplies), et affronte un donjon principal avec des ennemis de plusieurs classes. Le plan complet est dans `PLAN.md`.
+
+## Stack
+
+- Godot 4.x, GDScript, 2D.
+- Contenu du jeu en JSON dans `data/`, chargé par l'autoload `Data`.
+- Tests : gdUnit4 ou GUT, en ligne de commande avec `godot --headless`.
+
+## Règles de travail
+
+- Suis les étapes de `PLAN.md` dans l'ordre. Une étape à la fois, testée avant de passer à la suivante.
+- Aucun contenu de jeu en dur dans le code (armes, monstres, effets, recettes, sets) : tout va dans `data/*.json`.
+- Toute logique de jeu (craft, loot, combat, effets, bonus de panoplie) a des tests.
+- Avant de dire qu'une étape est finie : les tests passent, le jeu se lance sans erreur dans la console, une capture d'écran confirme le rendu.
+- Un commit git par étape ou sous-étape, avec un message clair en français.
+- Ne modifie pas `project.godot` ni les fichiers `.import` sans raison claire.
+- Code simple et lisible, nommage en anglais dans le code, textes affichés au joueur en français.
+- Pas de sur-ingénierie : d'abord que ce soit jouable, ensuite que ce soit joli.
+
+## Commandes utiles
+
+- Lancer le jeu : `godot --path .`
+- Lancer les tests : `godot --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd` (adapter selon la librairie de test choisie)
+- Sans écran (serveur) : préfixer par `xvfb-run -a`
+
+## Fin d'étape
+
+Résume ce qui marche, ce qui reste à faire, et propose la prochaine étape.
