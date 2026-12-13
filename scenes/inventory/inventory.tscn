@@ -32,33 +32,53 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="Box" type="VBoxContainer" parent="Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Margin"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Box" type="VBoxContainer" parent="Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="MaterialsTitle" type="Label" parent="Margin/Box"]
+[node name="HeroTitle" type="Label" parent="Margin/Scroll/Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
 theme_override_font_sizes/font_size = 32
-text = "Matériaux"
+text = "Toi"
 
-[node name="MaterialsLabel" type="Label" parent="Margin/Box"]
+[node name="HeroLabel" type="Label" parent="Margin/Scroll/Box"]
 unique_name_in_owner = true
 layout_mode = 2
+autowrap_mode = 3
 
-[node name="ItemsTitle" type="Label" parent="Margin/Box"]
+[node name="ItemsTitle" type="Label" parent="Margin/Scroll/Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
 theme_override_font_sizes/font_size = 32
 text = "Objets forgés"
 
-[node name="ItemsLabel" type="Label" parent="Margin/Box"]
+[node name="ItemsHint" type="Label" parent="Margin/Scroll/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+text = "Touche un objet pour l'équiper ou l'enlever."
+autowrap_mode = 3
+
+[node name="ItemsList" type="VBoxContainer" parent="Margin/Scroll/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
-size_flags_vertical = 3
 
-[node name="BackButton" type="Button" parent="Margin/Box"]
+[node name="MaterialsTitle" type="Label" parent="Margin/Scroll/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
+theme_override_font_sizes/font_size = 32
+text = "Matériaux"
+
+[node name="MaterialsLabel" type="Label" parent="Margin/Scroll/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Margin/Scroll/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(240, 56)

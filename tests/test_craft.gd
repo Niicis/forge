@@ -2,7 +2,7 @@ extends RefCounted
 ## Tests des règles du craft (Craft, Inventory).
 
 const RECIPE := {"result": "sword", "materials": {"iron": 3}, "forge_level": 1}
-const ITEM := {"name": "Épée", "stats": {"attack": 10}}
+const ITEM := {"name": "Épée", "type": "weapon", "slot": "weapon", "stats": {"attack": 10}}
 const PROPERTIES := {
 	"hardness": {"name": "Dureté", "stat_bonus": {"durability": 0.2}},
 	"flexibility": {"name": "Souplesse", "stat_bonus": {"attack_speed": 0.15, "durability": -0.05}},
@@ -69,18 +69,26 @@ func test_metal_multiplier_has_a_floor() -> String:
 	return "" if mults.durability == Craft.METAL_MULT_MIN else "plancher non appliqué"
 
 
-func test_harder_metal_needs_more_hits() -> String:
-	var phase := {"hits": 3, "hits_per_level": {"hardness": 1}}
-	var soft := Craft.phase_hits(phase, {"properties": {"hardness": 1}})
-	var hard := Craft.phase_hits(phase, {"properties": {"hardness": 5}})
-	var unknown := Craft.phase_hits(phase, {})
-	if [soft, hard, unknown] != [4, 8, 6]:
-		return "coups attendus [4, 8, 6], obtenu %s" % [[soft, hard, unknown]]
-	return "" if Craft.phase_hits({"hits": 1}, {}) == 1 else "une phase sans réglage garde ses coups"
+func test_phase_adjusted_to_metal() -> String:
+	var phase := {
+		"hits": 6, "target": 0.7,
+		"per_level": {"hits": {"hardness": 1}, "target": {"hardness": 0.05}},
+	}
+	var soft := Craft.adjust_phase(phase, {"properties": {"hardness": 1}})
+	var hard := Craft.adjust_phase(phase, {"properties": {"hardness": 5}})
+	var unknown := Craft.adjust_phase(phase, {})
+	if [int(soft.hits), int(hard.hits), int(unknown.hits)] != [4, 8, 6]:
+		return "coups attendus [4, 8, 6], obtenu %s" % [[soft.hits, hard.hits, unknown.hits]]
+	if not is_equal_approx(hard.target, 0.8):
+		return "chauffe visée 0.8 attendue pour un métal dur, obtenu %s" % hard.target
+	return "" if phase.hits == 6 else "la phase d'origine ne doit pas changer"
 
 
 func test_craft_applies_metal_multipliers() -> String:
-	var item := {"name": "Épée", "stats": {"attack": 10, "durability": 20}}
+	var item := {
+		"name": "Épée", "type": "weapon", "slot": "weapon",
+		"stats": {"attack": 10, "durability": 20}
+	}
 	var crafted := Craft.craft(RECIPE, item, 1.0, _inventory(3), {"durability": 1.5})
 	if crafted.stats.durability != 30 or crafted.stats.attack != 10:
 		return "Résistance 30 et Attaque 10 attendues, obtenu %s" % crafted.stats

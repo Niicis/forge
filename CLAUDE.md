@@ -33,6 +33,8 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
 - Version web locale : `godot --headless --path . --export-release "Web" build/web/index.html` ; le service local
   `forge-web` sert `build/web/` sur `http://127.0.0.1:8095/` (Godot exige HTTPS, sauf sur localhost).
 - Vérifier la version web comme un iPhone 14 (touchers + captures `screenshots/web_*.png`) : `node tools/verifier_web.mjs http://127.0.0.1:8095/`
+- Équilibrage des donjons : `godot --headless --path . -s tools/simulation_donjon.gd -- old_mine 500` (taux de victoire
+  contre le boss selon l'équipement, avec les vraies données).
 - Écran : taille de base 540 × 540 qui s'étire (`aspect = expand`) : le petit côté fait toujours 540, debout comme couché.
   Tout écran doit tenir sur 540 de large ; boutons d'au moins 56 de haut (doigt).
 

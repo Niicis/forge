@@ -10,6 +10,10 @@ const REQUIRED_FIELDS := {
 	"items": ["name", "type", "slot", "stats"],
 	"recipes": ["result", "metal", "materials", "forge_level"],
 	"metal_properties": ["name", "stat_bonus"],
+	"hero": ["hp", "attack", "defense", "attack_speed"],
+	"consumables": ["name", "heal"],
+	"monsters": ["name", "hp", "attack", "defense", "attack_speed", "loot"],
+	"dungeons": ["name", "monsters", "boss", "rooms", "recommended_level"],
 	"stats": ["name"],
 	"starting_inventory": ["count"],
 	"forge_phases": ["type", "name", "hint"],
@@ -43,6 +47,14 @@ func get_table(table: String) -> Dictionary:
 
 func get_entry(table: String, id: String) -> Dictionary:
 	return get_table(table).get(id, {})
+
+
+## Nom affiché d'un objet qui s'empile dans l'inventaire (matériau ou consommable).
+func display_name(id: String) -> String:
+	for table: String in ["materials", "consumables"]:
+		if get_table(table).has(id):
+			return get_table(table)[id].name
+	return id
 
 
 func _load_table(dir: String, file: String) -> void:

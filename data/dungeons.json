@@ -1,0 +1,9 @@
+{
+	"old_mine": {
+		"name": "Mine abandonnée",
+		"monsters": ["giant_rat", "giant_rat", "cave_wolf", "stone_golem"],
+		"boss": "ancient_golem",
+		"rooms": 4,
+		"recommended_level": 1
+	}
+}

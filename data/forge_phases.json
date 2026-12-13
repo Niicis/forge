@@ -2,23 +2,30 @@
 	"heat": {
 		"type": "heat",
 		"name": "Chauffe",
-		"hint": "Maintiens le doigt appuyé pour souffler sur les braises. Garde le métal dans la zone orange.",
+		"hint": "Maintiens le doigt appuyé pour souffler sur les braises. Garde le métal dans la zone orange (plus haute pour un métal dur).",
 		"duration": 7.0,
 		"goal": 3.0,
 		"rise": 0.45,
 		"fall": 0.3,
 		"target": 0.72,
-		"zone": 0.1
+		"zone": 0.1,
+		"per_level": {
+			"target": {
+				"hardness": 0.04
+			}
+		}
 	},
 	"hammer": {
 		"type": "hammer",
 		"name": "Martelage",
 		"hint": "Frappe chaque point brillant sur la lame avant qu'il refroidisse. Plus le métal est dur, plus il faut de coups.",
-		"hits": 3,
+		"hits": 6,
 		"lifetime": 1.3,
 		"radius": 0.11,
-		"hits_per_level": {
-			"hardness": 1
+		"per_level": {
+			"hits": {
+				"hardness": 1
+			}
 		}
 	},
 	"quench": {

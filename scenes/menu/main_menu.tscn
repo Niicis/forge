@@ -50,6 +50,12 @@ custom_minimum_size = Vector2(280, 64)
 layout_mode = 2
 text = "Forger"
 
+[node name="DungeonButton" type="Button" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 64)
+layout_mode = 2
+text = "Donjons"
+
 [node name="InventoryButton" type="Button" parent="Center/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 64)

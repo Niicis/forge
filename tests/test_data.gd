@@ -56,12 +56,24 @@ func test_references_exist() -> String:
 			if data.get_entry("stats", stat).is_empty():
 				missing.append("stat " + stat)
 	for phase: Dictionary in data.get_table("forge_phases").values():
-		for prop: String in phase.get("hits_per_level", {}):
-			if not properties.has(prop):
-				missing.append("propriété " + prop)
+		for param: String in phase.get("per_level", {}):
+			for prop: String in phase.per_level[param]:
+				if not properties.has(prop):
+					missing.append("propriété " + prop)
+	var stackables: Dictionary = data.get_table("materials").merged(data.get_table("consumables"))
 	for material_id: String in data.get_table("starting_inventory"):
-		if data.get_entry("materials", material_id).is_empty():
+		if not stackables.has(material_id):
 			missing.append("matériau " + material_id)
+	var monsters: Dictionary = data.get_table("monsters")
+	for monster_id: String in monsters:
+		for entry: Dictionary in monsters[monster_id].loot:
+			if not stackables.has(entry.item):
+				missing.append("butin " + entry.item)
+	var dungeons: Dictionary = data.get_table("dungeons")
+	for dungeon_id: String in dungeons:
+		for monster_id: String in dungeons[dungeon_id].monsters + [dungeons[dungeon_id].boss]:
+			if not monsters.has(monster_id):
+				missing.append("monstre " + monster_id)
 	var items: Dictionary = data.get_table("items")
 	for item_id: String in items:
 		for stat: String in items[item_id].stats:

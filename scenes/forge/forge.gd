@@ -58,10 +58,7 @@ func start_recipe(recipe_id: String) -> void:
 func _begin_phase() -> void:
 	var phase: Dictionary = _phases[_phase_index]
 	_clear_phase()
-	var params := phase.duplicate()
-	if phase.has("hits"):
-		params.hits = Craft.phase_hits(phase, _metal)
-	current_phase = PHASE_TYPES[phase.type].new(params)
+	current_phase = PHASE_TYPES[phase.type].new(Craft.adjust_phase(phase, _metal))
 	current_phase.done.connect(_on_phase_done)
 	phase_area.add_child(current_phase)
 	phase_label.text = "%s (%d/%d)" % [phase.name, _phase_index + 1, _phases.size()]

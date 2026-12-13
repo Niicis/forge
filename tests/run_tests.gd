@@ -29,10 +29,12 @@ func _initialize() -> void:
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
 			continue
 		var errors_before_load := errors.count
-		var suite: Object = load("res://tests/" + file).new()
-		if errors.count > errors_before_load:
+		var script: GDScript = load("res://tests/" + file)
+		if errors.count > errors_before_load or not script.can_instantiate():
 			failed += 1
 			print("  ÉCHEC %s : le fichier ne compile pas (voir au-dessus)" % file)
+			continue  # sinon .new() planterait le lanceur, qui ne s'arrêterait jamais
+		var suite: Object = script.new()
 		for method in suite.get_method_list():
 			var test_name: String = method.name
 			if not test_name.begins_with("test_"):

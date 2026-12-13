@@ -41,15 +41,17 @@ static func metal_multipliers(metal: Dictionary, properties: Dictionary) -> Dict
 	return mults
 
 
-## Nombre de coups d'une phase : `hits` + `hits_per_level` × niveau de la propriété du métal
-## (ex. martelage : un coup de plus par point de dureté).
-static func phase_hits(phase: Dictionary, metal: Dictionary) -> int:
-	var hits := int(phase.hits)
-	var per_level: Dictionary = phase.get("hits_per_level", {})
+## Réglages d'une phase adaptés au métal. `per_level` = { réglage: { propriété: pas } } :
+## le réglage gagne pas × (niveau - 3). Ex. martelage : +1 coup par point de dureté au-dessus de 3.
+static func adjust_phase(phase: Dictionary, metal: Dictionary) -> Dictionary:
+	var params := phase.duplicate(true)
 	var levels: Dictionary = metal.get("properties", {})
-	for prop: String in per_level:
-		hits += int(per_level[prop]) * int(levels.get(prop, NORMAL_LEVEL))
-	return hits
+	var per_level: Dictionary = phase.get("per_level", {})
+	for param: String in per_level:
+		for prop: String in per_level[param]:
+			var level: float = levels.get(prop, NORMAL_LEVEL)
+			params[param] += per_level[param][prop] * (level - NORMAL_LEVEL)
+	return params
 
 
 ## Retire les matériaux de la recette et ajoute l'objet forgé à l'inventaire.
@@ -67,7 +69,10 @@ static func craft(
 		var mult: float = quality_mult * metal_mults.get(stat, 1.0)
 		stats[stat] = maxi(1, roundi(item.stats[stat] * mult))
 	var crafted := {
-		"id": recipe.result, "name": item.name, "quality": quality_mult, "stats": stats
+		"id": recipe.result, "name": item.name, "type": item.type, "slot": item.slot,
+		"quality": quality_mult, "stats": stats
 	}
+	if stats.has("durability"):
+		crafted.durability_left = stats.durability  # s'use en combat (voir Combat)
 	inventory.items.append(crafted)
 	return crafted
