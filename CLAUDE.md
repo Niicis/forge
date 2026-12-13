@@ -24,8 +24,10 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
 ## Commandes utiles
 
 - Lancer le jeu : `godot --path .`
-- Lancer les tests : `godot --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd` (adapter selon la librairie de test choisie)
-- Sans écran (serveur) : préfixer par `xvfb-run -a`
+- Lancer les tests : `godot --headless --path . -s tests/run_tests.gd` (mini-lanceur maison : fonctions `test_*()` des fichiers `tests/test_*.gd`, qui renvoient `""` si OK, sinon le message d'échec)
+- Sans écran (serveur) : préfixer par `xvfb-run -a` et ajouter `--audio-driver Dummy` (pas de carte son ici)
+- Capture d'écran : `xvfb-run -a godot --path . --audio-driver Dummy -s tools/screenshot.gd -- res://scenes/menu/main_menu.tscn screenshots/menu.png`
+- Lint : `~/.venvs/gdtoolkit/gdlint $(git ls-files '*.gd')`
 
 ## Fin d'étape
 
