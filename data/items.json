@@ -9,5 +9,11 @@
 	"copper_ring": {"name": "Anneau de cuivre", "type": "accessory", "slot": "ring", "stats": {"attack": 2, "attack_speed": 2}, "shape": "ring", "icon": "res://assets/icons/copper_ring.png"},
 	"iron_shield": {"name": "Bouclier en fer", "type": "armor", "slot": "shield", "stats": {"defense": 7, "durability": 30}, "shape": "shield", "icon": "res://assets/icons/iron_shield.png"},
 	"iron_greaves": {"name": "Jambières en fer", "type": "armor", "slot": "legs", "stats": {"defense": 4, "durability": 25}, "shape": "greaves", "icon": "res://assets/icons/iron_greaves.png"},
-	"iron_boots": {"name": "Bottes ferrées", "type": "armor", "slot": "boots", "stats": {"defense": 2, "attack_speed": 2, "durability": 20}, "shape": "boots", "icon": "res://assets/icons/iron_boots.png"}
+	"iron_boots": {"name": "Bottes ferrées", "type": "armor", "slot": "boots", "stats": {"defense": 2, "attack_speed": 2, "durability": 20}, "shape": "boots", "icon": "res://assets/icons/iron_boots.png"},
+	"hunting_spear": {"name": "Lance de chasse", "type": "weapon", "slot": "weapon", "stats": {"attack": 12, "attack_speed": 9, "durability": 50}, "spells": ["quick_stab", "sweep", "iron_guard"], "hero_sprite": "hero_spear", "shape": "spear", "icon": "res://assets/icons/hunting_spear.png"},
+	"obsidian_blade": {"name": "Lame d'obsidienne", "type": "weapon", "slot": "weapon", "stats": {"attack": 16, "attack_speed": 11, "durability": 40}, "spells": ["power_slash", "ember_cut", "iron_guard"], "hero_sprite": "hero_obsidian", "shape": "sword", "icon": "res://assets/icons/obsidian_blade.png"},
+	"boar_hide_boots": {"name": "Bottes en cuir de sanglier", "type": "armor", "slot": "boots", "stats": {"defense": 1, "attack_speed": 4, "durability": 25}, "shape": "boots", "icon": "res://assets/icons/boar_hide_boots.png"},
+	"silk_bracers": {"name": "Brassards de soie", "type": "armor", "slot": "arms", "stats": {"defense": 2, "attack_speed": 4, "durability": 20}, "shape": "bracers", "icon": "res://assets/icons/silk_bracers.png"},
+	"drake_scale_shield": {"name": "Bouclier en écailles", "type": "armor", "slot": "shield", "stats": {"defense": 12, "durability": 45}, "shape": "shield", "icon": "res://assets/icons/drake_scale_shield.png"},
+	"drake_scale_mail": {"name": "Cotte d'écailles de dragonnet", "type": "armor", "slot": "chest", "stats": {"defense": 18, "durability": 50}, "shape": "chestplate", "icon": "res://assets/icons/drake_scale_mail.png"}
 }

@@ -13,7 +13,8 @@ import bpy
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from build_sprites import (  # noqa: E402
-    axe, dagger, group, material, part, render, reset, setup_scene, sword, tube,
+    axe, dagger, glow_cracks, group, material, obsidian_sword, part, render, reset, setup_scene,
+    spear, sword, tube,
 )
 
 ICON_SIZE = 256
@@ -70,9 +71,9 @@ def iron_helmet():
     icon_scene(2.4, 0.1)
 
 
-def silver_chestplate():
+def silver_chestplate(silver=None):
     m = metals()
-    silver = material("argent", (0.85, 0.86, 0.9), 0.2, metal=1.0)
+    silver = silver or material("argent", (0.85, 0.86, 0.9), 0.2, metal=1.0)
     part("sphere", (0, 0, 0), (0.75, 0.42, 0.95), silver)
     part("cyl", (0, -0.02, -0.45), (0.72, 0.4, 0.08), m["gold"])  # ceinture dorée
     part("cyl", (0, -0.4, 0.2), (0.06, 0.06, 0.45), m["gold"])  # arête du torse
@@ -81,10 +82,11 @@ def silver_chestplate():
     icon_scene(2.6, 0.05)
 
 
-def iron_bracers():
+def iron_bracers(body=None):
     m = metals()
+    body = body or m["steel"]
     for side in (-1, 1):
-        part("cyl", (side * 0.4, 0, 0), (0.3, 0.3, 0.6), m["steel"], rot=(0, side * 10, 0))
+        part("cyl", (side * 0.4, 0, 0), (0.3, 0.3, 0.6), body, rot=(0, side * 10, 0))
         for z in (-0.35, 0.35):
             part("cyl", (side * 0.4 + side * z * 0.18, 0, z), (0.32, 0.32, 0.07), m["leather"],
                  rot=(0, side * 10, 0))
@@ -99,9 +101,9 @@ def copper_ring():
     icon_scene(1.8, 0.1)
 
 
-def iron_shield():
+def iron_shield(face=None):
     m = metals()
-    wood = material("bois", (0.42, 0.26, 0.12), 0.8, bump=0.2)
+    wood = face or material("bois", (0.42, 0.26, 0.12), 0.8, bump=0.2)
     part("cyl", (0, 0, 0), (0.9, 0.9, 0.08), wood, rot=(90, 0, 0))
     part("torus", (0, -0.02, 0), (0.88, 0.88, 0.4), m["steel"], rot=(90, 0, 0))
     part("sphere", (0, -0.1, 0), (0.25, 0.15, 0.25), m["gold"])  # bosse
@@ -117,12 +119,13 @@ def iron_greaves():
     icon_scene(2.3, 0.1)
 
 
-def iron_boots():
+def iron_boots(hide=None):
     """Deux bottes vues de profil, pointe vers la droite."""
     m = metals()
+    hide = hide or m["leather"]
     for k, (x, z) in enumerate(((-0.25, 0.1), (0.15, -0.1))):
-        part("cyl", (x, k * 0.3, z + 0.3), (0.2, 0.2, 0.42), m["leather"])
-        part("sphere", (x + 0.22, k * 0.3, z - 0.15), (0.42, 0.22, 0.17), m["leather"])
+        part("cyl", (x, k * 0.3, z + 0.3), (0.2, 0.2, 0.42), hide)
+        part("sphere", (x + 0.22, k * 0.3, z - 0.15), (0.42, 0.22, 0.17), hide)
         part("cyl", (x, k * 0.3, z + 0.7), (0.23, 0.23, 0.07), m["steel"])
         part("sphere", (x + 0.55, k * 0.3, z - 0.13), (0.14, 0.18, 0.13), m["steel"])  # bout ferré
     icon_scene(2.0)
@@ -183,6 +186,76 @@ def small_potion():
     icon_scene(2.0, 0.1)
 
 
+def hunting_spear():
+    diagonal(spear, metals(), 2.6, (0.25, 0.15))
+
+
+def obsidian_blade():
+    diagonal(obsidian_sword, metals(), 2.1)
+
+
+def boar_hide_boots():
+    iron_boots(material("cuir_sanglier", (0.25, 0.15, 0.09), 0.9, bump=0.8))
+
+
+def silk_bracers():
+    iron_bracers(material("soie", (0.9, 0.88, 0.95), 0.4, bump=0.3))
+
+
+def scales():
+    mat = material("ecailles", (0.3, 0.07, 0.05), 0.6, bump=0.9)
+    glow_cracks(mat, (1.0, 0.35, 0.03), scale=6.0)
+    return mat
+
+
+def drake_scale_shield():
+    iron_shield(scales())
+
+
+def drake_scale_mail():
+    silver_chestplate(scales())
+
+
+def oak_wood():
+    bark = material("ecorce", (0.3, 0.2, 0.12), 0.95, bump=1.0)
+    rings = material("cernes", (0.75, 0.55, 0.32), 0.8, bump=0.3)
+    part("cyl", (0, 0, 0), (0.45, 0.45, 0.8), bark, rot=(0, 70, 20), rocky=0.05)
+    part("cyl", (-0.27, -0.1, -0.1), (0.42, 0.42, 0.02), rings, rot=(0, 70, 20))
+    icon_scene(2.0)
+
+
+def boar_hide():
+    hide = material("peau", (0.3, 0.18, 0.1), 0.95, bump=1.2)
+    inside = material("dessous", (0.7, 0.55, 0.4), 0.8)
+    part("sphere", (0, 0, 0), (0.85, 0.65, 0.15), hide, rot=(70, 0, 10), rocky=0.15)
+    part("sphere", (0.2, -0.25, -0.35), (0.5, 0.4, 0.08), inside, rot=(60, 0, 25))  # coin replié
+    icon_scene(2.0)
+
+
+def spider_silk():
+    silk = material("soie", (0.92, 0.9, 0.97), 0.4, emit=(0.8, 0.8, 1.0), strength=0.1)
+    wood = material("bois", (0.42, 0.26, 0.12), 0.8)
+    part("cyl", (0, 0, 0), (0.15, 0.15, 0.75), wood)  # bobine
+    for z in (-0.7, 0.7):
+        part("cyl", (0, 0, z), (0.5, 0.5, 0.06), wood)
+    part("cyl", (0, 0, 0), (0.42, 0.42, 0.6), silk)
+    tube([(0.42, -0.1, -0.2), (0.6, -0.3, -0.6), (0.4, -0.4, -0.9)], 0.02, silk, taper=(1, 1))
+    icon_scene(2.0)
+
+
+def obsidian():
+    black = material("obsidienne", (0.03, 0.02, 0.04), 0.05, metal=0.3,
+                     emit=(0.5, 0.1, 0.6), strength=0.07)
+    part("ico", (0, 0, 0), (0.55, 0.45, 0.8), black, rot=(0, 15, 0), smooth=False)
+    part("ico", (0.45, -0.1, -0.45), (0.3, 0.25, 0.35), black, rot=(20, 0, 30), smooth=False)
+    icon_scene(2.0)
+
+
+def drake_scale():
+    part("cone", (0, 0, 0), (0.6, 0.12, 0.85), scales(), rot=(-10, 0, 180), rocky=0.02)
+    icon_scene(2.0)
+
+
 def body():
     """Mannequin de face, gris, pour le fond de l'écran d'équipement."""
     wood = material("mannequin", (0.35, 0.33, 0.32), 0.8, bump=0.1)
@@ -209,6 +282,11 @@ ICONS = {
     "copper_ore": copper_ore, "iron_ore": iron_ore, "silver_ingot": silver_ingot,
     "steel_ingot": steel_ingot, "wolf_fang": wolf_fang, "ember_stone": ember_stone,
     "small_potion": small_potion, "body": body,
+    "hunting_spear": hunting_spear, "obsidian_blade": obsidian_blade,
+    "boar_hide_boots": boar_hide_boots, "silk_bracers": silk_bracers,
+    "drake_scale_shield": drake_scale_shield, "drake_scale_mail": drake_scale_mail,
+    "oak_wood": oak_wood, "boar_hide": boar_hide, "spider_silk": spider_silk,
+    "obsidian": obsidian, "drake_scale": drake_scale,
 }
 
 

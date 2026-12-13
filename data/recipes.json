@@ -9,5 +9,11 @@
 	"copper_ring": { "result": "copper_ring", "metal": "copper_ore", "materials": { "copper_ore": 3 }, "forge_level": 1 },
 	"iron_shield": { "result": "iron_shield", "metal": "iron_ore", "materials": { "iron_ore": 3 }, "forge_level": 1 },
 	"iron_greaves": { "result": "iron_greaves", "metal": "iron_ore", "materials": { "iron_ore": 3 }, "forge_level": 1 },
-	"iron_boots": { "result": "iron_boots", "metal": "iron_ore", "materials": { "iron_ore": 2, "copper_ore": 1 }, "forge_level": 1 }
+	"iron_boots": { "result": "iron_boots", "metal": "iron_ore", "materials": { "iron_ore": 2, "copper_ore": 1 }, "forge_level": 1 },
+	"hunting_spear": { "result": "hunting_spear", "metal": "iron_ore", "materials": { "iron_ore": 2, "oak_wood": 2 }, "forge_level": 1 },
+	"obsidian_blade": { "result": "obsidian_blade", "metal": "obsidian", "materials": { "obsidian": 3, "ember_stone": 1 }, "forge_level": 1 },
+	"boar_hide_boots": { "result": "boar_hide_boots", "metal": "boar_hide", "materials": { "boar_hide": 3 }, "forge_level": 1 },
+	"silk_bracers": { "result": "silk_bracers", "metal": "spider_silk", "materials": { "spider_silk": 3 }, "forge_level": 1 },
+	"drake_scale_shield": { "result": "drake_scale_shield", "metal": "iron_ore", "materials": { "drake_scale": 2, "iron_ore": 2 }, "forge_level": 1 },
+	"drake_scale_mail": { "result": "drake_scale_mail", "metal": "steel_ingot", "materials": { "drake_scale": 3, "steel_ingot": 1 }, "forge_level": 1 }
 }

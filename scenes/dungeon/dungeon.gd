@@ -29,6 +29,7 @@ func _ready() -> void:
 	if GameState.current_dungeon.is_empty():  # scène lancée seule (éditeur, captures)
 		GameState.current_dungeon = Data.get_table("dungeons").keys()[0]
 	dungeon = Data.get_entry("dungeons", GameState.current_dungeon)
+	%Backdrop.texture = load(dungeon.background)
 	hero_hp = int(GameState.hero_stats().hp)
 	%AttackButton.pressed.connect(attack)
 	%RollButton.pressed.connect(roll)

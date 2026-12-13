@@ -3,5 +3,7 @@
 	"hero_sword": { "path": "res://assets/sprites/hero_sword.png" },
 	"hero_dagger": { "path": "res://assets/sprites/hero_dagger.png" },
 	"hero_axe": { "path": "res://assets/sprites/hero_axe.png" },
-	"forge_hammer": { "path": "res://assets/sprites/forge_hammer.png" }
+	"forge_hammer": { "path": "res://assets/sprites/forge_hammer.png" },
+	"hero_spear": { "path": "res://assets/sprites/hero_spear.png" },
+	"hero_obsidian": { "path": "res://assets/sprites/hero_obsidian.png" }
 }

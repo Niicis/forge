@@ -4,6 +4,23 @@
 		"monsters": ["giant_rat", "giant_rat", "cave_wolf", "stone_golem"],
 		"boss": "ancient_golem",
 		"rooms": 4,
-		"recommended_level": 1
+		"recommended_level": 1,
+		"background": "res://assets/backgrounds/old_mine.png"
+	},
+	"dark_forest": {
+		"name": "Forêt sombre",
+		"monsters": ["wild_boar", "wild_boar", "giant_spider", "giant_spider", "cave_wolf"],
+		"boss": "ancient_treant",
+		"rooms": 4,
+		"recommended_level": 2,
+		"background": "res://assets/backgrounds/dark_forest.png"
+	},
+	"sleeping_volcano": {
+		"name": "Volcan endormi",
+		"monsters": ["fire_salamander", "fire_salamander", "ember_imp", "ember_imp", "stone_golem"],
+		"boss": "lava_drake",
+		"rooms": 5,
+		"recommended_level": 3,
+		"background": "res://assets/backgrounds/sleeping_volcano.png"
 	}
 }

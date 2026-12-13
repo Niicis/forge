@@ -17,10 +17,11 @@ const REQUIRED_FIELDS := {
 	"consumables": ["name", "heal", "icon"],
 	"monsters": ["name", "sprite", "hp", "attack", "defense", "attack_speed", "loot"],
 	"sprites": ["path"],
-	"dungeons": ["name", "monsters", "boss", "rooms", "recommended_level"],
+	"dungeons": ["name", "monsters", "boss", "rooms", "recommended_level", "background"],
 	"stats": ["name"],
 	"starting_inventory": ["count"],
 	"forge_phases": ["type", "name", "hint"],
+	"guide": ["title", "text"],
 }
 
 var tables: Dictionary = {}

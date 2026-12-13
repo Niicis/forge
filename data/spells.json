@@ -6,5 +6,7 @@
 	"venom_edge": { "name": "Lame venimeuse", "type": "bleed", "power": 3, "duration": 5, "cooldown": 9 },
 	"feint": { "name": "Feinte", "type": "stun", "power": 0.2, "duration": 1.5, "cooldown": 7 },
 	"cleave": { "name": "Fendoir", "type": "strike", "power": 3.5, "cooldown": 9 },
-	"savage_bite": { "name": "Morsure sauvage", "type": "bleed", "power": 4, "duration": 6, "cooldown": 11 }
+	"savage_bite": { "name": "Morsure sauvage", "type": "bleed", "power": 4, "duration": 6, "cooldown": 11 },
+	"sweep": { "name": "Balayage", "type": "stun", "power": 0.7, "duration": 1.5, "cooldown": 8 },
+	"ember_cut": { "name": "Entaille brûlante", "type": "bleed", "power": 3.5, "duration": 4, "cooldown": 8 }
 }

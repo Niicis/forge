@@ -1,0 +1,54 @@
+{
+	"goal": {
+		"title": "Le principe",
+		"text": "Forge des armes et des armures, équipe-les, puis pars dans les donjons. Les monstres y laissent des matériaux qui permettent de forger mieux."
+	},
+	"forge": {
+		"title": "Forger",
+		"text": "Dans « Forger », choisis une recette (il faut le métal et les matériaux indiqués). Le travail se fait en trois étapes ; mieux tu les réussis, plus l'objet sera solide."
+	},
+	"heat": {
+		"title": "1. Chauffe",
+		"text": "Garde le doigt appuyé pour souffler sur les braises, lâche pour laisser redescendre. Garde la chaleur dans la zone orange jusqu'à la fin."
+	},
+	"hammer": {
+		"title": "2. Martelage",
+		"text": "Touche chaque point brillant sur le métal avant qu'il disparaisse. À chaque coup, le lingot prend un peu plus la forme de l'objet."
+	},
+	"quench": {
+		"title": "3. Trempe",
+		"text": "Le métal refroidit : touche l'écran pour le plonger dans l'eau quand sa couleur arrive sur la couleur visée."
+	},
+	"inventory": {
+		"title": "Inventaire",
+		"text": "Touche une case du corps (casque, bras, torse, anneau, bouclier, jambes, bottes, arme 1, arme 2), puis un objet pour l'y mettre. L'arme 1 est celle en main ; l'arme 2 est une arme de rechange (elle ne compte pas dans tes statistiques)."
+	},
+	"dungeons": {
+		"title": "Donjons",
+		"text": "Choisis un donjon d'après son niveau conseillé. Bats les monstres salle après salle, puis le boss. Entre deux salles : « Salle suivante », « Potion » (rend des PV) ou « Rentrer à la forge avec le butin ». Si tu tombes, tu perds le butin de l'expédition."
+	},
+	"attack": {
+		"title": "ATTAQUE",
+		"text": "Frappe le monstre. Après chaque coup, il faut un petit temps avant le suivant (plus court si ta Vitesse est haute)."
+	},
+	"roll": {
+		"title": "Roulade",
+		"text": "Quand le monstre grossit et rougit, il prépare son coup : roule juste avant que l'anneau se referme. Tu esquives, et le monstre reste ouvert un instant (anneau vert) : tes coups font alors 50 % de dégâts en plus."
+	},
+	"spells": {
+		"title": "Sorts de l'arme",
+		"text": "Les trois boutons du milieu sont les sorts de ton arme 1. Frappe : gros dégâts. Étourdir : le monstre ne peut plus attaquer quelques secondes. Garde : tu pares son prochain coup et il reste ouvert. Saignement : des dégâts pendant quelques secondes. Chaque sort doit ensuite se recharger."
+	},
+	"swap": {
+		"title": "Changer d'arme",
+		"text": "Le bouton avec l'icône de l'arme 2 échange tes deux armes. Le changement prend un court instant et les sorts de la nouvelle arme ne sont pas prêts tout de suite."
+	},
+	"bag": {
+		"title": "Sac",
+		"text": "Ouvre l'inventaire pendant un combat pour changer d'équipement ou boire une potion. Le combat est en pause tant que le sac est ouvert."
+	},
+	"wear": {
+		"title": "Usure",
+		"text": "Les armes s'usent quand elles frappent, les armures quand tu es touché. Un objet cassé ne compte plus : forge-en un nouveau."
+	}
+}

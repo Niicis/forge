@@ -13,9 +13,23 @@ const SETS := {
 	"Mains nues": [],
 	"Dague en cuivre": [["copper_dagger", "copper_ore"]],
 	"Épée en fer + casque": [["iron_sword", "iron_ore"], ["iron_helmet", "iron_ore"]],
+	"Fer complet (épée, casque, bouclier, jambières)": [
+		["iron_sword", "iron_ore"], ["iron_helmet", "iron_ore"], ["iron_shield", "iron_ore"],
+		["iron_greaves", "iron_ore"],
+	],
 	"Épée en acier + casque + plastron": [
 		["steel_sword", "steel_ingot"], ["iron_helmet", "iron_ore"],
 		["silver_chestplate", "silver_ingot"],
+	],
+	"Lance + fer complet + cuir et soie": [
+		["hunting_spear", "iron_ore"], ["iron_helmet", "iron_ore"], ["iron_shield", "iron_ore"],
+		["iron_greaves", "iron_ore"], ["boar_hide_boots", "boar_hide"],
+		["silk_bracers", "spider_silk"],
+	],
+	"Obsidienne + écailles + acier/argent": [
+		["obsidian_blade", "obsidian"], ["iron_helmet", "iron_ore"],
+		["drake_scale_shield", "iron_ore"], ["drake_scale_mail", "steel_ingot"],
+		["iron_greaves", "iron_ore"], ["silk_bracers", "spider_silk"],
 	],
 }
 

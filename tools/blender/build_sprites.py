@@ -402,11 +402,27 @@ def axe(held, mats):
              rot=(0, 100, 0), parent=held)
 
 
+def spear(held, mats):
+    wood = material("bois", (0.42, 0.26, 0.12), 0.8, bump=0.2)
+    part("cyl", (0, 0, 0.35), (0.05, 0.05, 1.1), wood, parent=held)
+    part("cyl", (0, 0, 1.4), (0.07, 0.07, 0.08), mats["leather"], parent=held)
+    part("cone", (0, 0, 1.7), (0.12, 0.04, 0.28), mats["steel"], smooth=False, parent=held)
+
+
+def obsidian_sword(held, mats):
+    black = material("obsidienne", (0.03, 0.02, 0.04), 0.05, metal=0.3,
+                     emit=(0.5, 0.1, 0.6), strength=0.07)
+    sword(held, dict(mats, steel=black))
+
+
 def fist(held, mats):
     pass  # mains nues : le poing levé suffit
 
 
-WEAPONS = {"sword": sword, "dagger": dagger, "axe": axe, "": fist}
+WEAPONS = {
+    "sword": sword, "dagger": dagger, "axe": axe, "spear": spear, "obsidian": obsidian_sword,
+    "": fist,
+}
 
 
 def forge_hammer():
@@ -422,16 +438,196 @@ def forge_hammer():
     setup_scene(1.4, 3.4)
 
 
+def wild_boar():
+    fur = material("poil", (0.17, 0.1, 0.06), 0.9, bump=0.6)
+    dark = material("crin", (0.12, 0.08, 0.06), 0.9, bump=0.4)
+    snout = material("groin", (0.55, 0.35, 0.3), 0.6)
+    tusk = material("defense", (0.95, 0.92, 0.82), 0.3)
+    eye_mat = material("oeil", (0.4, 0.0, 0.0), 0.2, emit=(1.0, 0.1, 0.0), strength=3)
+    shine = material("reflet", (1, 1, 1), 0.1, emit=(1, 1, 1), strength=2)
+    root = group("sanglier")
+    part("sphere", (0, 0.5, 1.0), (0.8, 1.2, 0.75), fur, parent=root)  # corps
+    part("sphere", (0, -0.35, 1.1), (0.75, 0.6, 0.72), fur, parent=root)  # garrot
+    part("sphere", (0, -0.85, 0.85), (0.5, 0.55, 0.45), fur, rot=(-15, 0, 0), parent=root)  # tête
+    part("cyl", (0, -1.35, 0.72), (0.24, 0.24, 0.12), snout, rot=(80, 0, 0), parent=root)
+    for side in (-1, 1):
+        eye(side * 0.22, -1.24, 1.05, 0.08, eye_mat, shine, parent=root)
+        part("cone", (side * 0.32, -0.7, 1.3), (0.13, 0.06, 0.2), dark, rot=(-20, side * 25, 0),
+             parent=root)
+        tube([(side * 0.2, -1.3, 0.6), (side * 0.32, -1.45, 0.75), (side * 0.36, -1.42, 1.0)],
+             0.06, tusk, taper=(1, 0.2), parent=root)
+        for y in (-0.45, 1.1):
+            part("cyl", (side * 0.42, y, 0.3), (0.15, 0.15, 0.3), dark, parent=root)
+    for k in range(6):  # crinière en pointes sur le dos
+        part("cone", (0, -0.4 + k * 0.32, 1.8 - abs(k - 1.5) * 0.06), (0.12, 0.14, 0.35), dark,
+             smooth=False, rot=(-15, 0, 0), parent=root)
+    root.rotation_euler = (0, 0, math.radians(-30))
+    setup_scene(0.9, 3.8)
+
+
+def giant_spider():
+    shell = material("carapace", (0.12, 0.08, 0.15), 0.4, bump=0.3)
+    leg_mat = material("pattes", (0.18, 0.12, 0.2), 0.5, bump=0.2)
+    mark = material("marque", (0.8, 0.1, 0.1), 0.4, emit=(0.8, 0.05, 0.05), strength=0.6)
+    eye_mat = material("yeux", (0.5, 0.0, 0.0), 0.1, emit=(1.0, 0.15, 0.05), strength=4)
+    fang = material("crocs", (0.9, 0.85, 0.7), 0.3)
+    root = group("araignee")
+    part("sphere", (0, 0.75, 1.2), (0.85, 0.95, 0.75), shell, parent=root)  # abdomen
+    part("sphere", (0, 0.45, 1.75), (0.18, 0.3, 0.08), mark, rot=(-30, 0, 0), parent=root)
+    part("sphere", (0, -0.35, 0.95), (0.5, 0.5, 0.42), shell, parent=root)  # tête
+    for i, (x, z, r) in enumerate(((0.12, 1.15, 0.08), (0.28, 1.08, 0.06), (0.06, 1.0, 0.05))):
+        for side in (-1, 1):
+            part("sphere", (side * x, -0.8, z), (r, r, r), eye_mat, parent=root)
+    for side in (-1, 1):
+        part("cone", (side * 0.12, -0.8, 0.6), (0.05, 0.05, 0.18), fang, rot=(160, 0, 0),
+             parent=root)
+        for k in range(4):  # 4 pattes de chaque côté, coudées
+            y = -0.5 + k * 0.38
+            knee = (side * 1.25, y - 0.2 + k * 0.08, 1.6)
+            tube([(side * 0.35, y, 1.0), knee, (side * 1.7, y - 0.3 + k * 0.15, 0.05)], 0.07,
+                 leg_mat, taper=(1.0, 0.4), parent=root)
+    root.rotation_euler = (0, 0, math.radians(-10))
+    setup_scene(0.9, 4.2)
+
+
+def ancient_treant():
+    bark = material("ecorce", (0.3, 0.2, 0.12), 0.95, bump=1.0)
+    leaves = material("feuilles", (0.18, 0.4, 0.14), 0.9, bump=0.6)
+    leaves2 = material("feuilles2", (0.28, 0.5, 0.16), 0.9, bump=0.6)
+    moss = material("mousse", (0.3, 0.45, 0.15), 0.95, bump=0.5)
+    glow = material("seve", (0.4, 1.0, 0.3), 0.2, emit=(0.4, 1.0, 0.3), strength=4)
+    hole = material("creux", (0.03, 0.02, 0.01), 0.9)
+    root = group("ent")
+    part("cyl", (0, 0, 1.8), (0.75, 0.6, 1.4), bark, rocky=0.12, parent=root)  # tronc
+    part("sphere", (0, -0.52, 2.35), (0.35, 0.12, 0.18), hole, parent=root)  # bouche
+    for side in (-1, 1):
+        part("sphere", (side * 0.28, -0.6, 2.85), (0.11, 0.06, 0.08), glow, parent=root)
+        part("cube", (side * 0.28, -0.62, 3.0), (0.2, 0.05, 0.05), bark, smooth=False,
+             rot=(0, side * -20, 0), parent=root)
+        # Bras-branches et racines-pieds.
+        tube([(side * 0.6, 0, 2.6), (side * 1.3, -0.2, 2.4), (side * 1.6, -0.4, 1.6),
+              (side * 1.75, -0.5, 1.0)], 0.2, bark, taper=(1.0, 0.3), parent=root)
+        tube([(side * 1.6, -0.4, 1.5), (side * 2.0, -0.5, 1.9)], 0.07, bark, taper=(1, 0.2),
+             parent=root)
+        for k in range(2):
+            tube([(side * 0.5, -0.1 + k * 0.3, 0.6), (side * (0.9 + k * 0.2), -0.3 + k * 0.5, 0.2),
+                  (side * (1.2 + k * 0.2), -0.4 + k * 0.6, 0.02)], 0.16, bark, taper=(1, 0.3),
+                 parent=root)
+    for x, y, z, r, mat in ((0, 0.1, 4.0, 1.2, leaves), (-0.9, 0.2, 3.6, 0.8, leaves2),
+                            (0.9, 0.2, 3.7, 0.85, leaves2), (0.3, -0.4, 4.4, 0.7, leaves2),
+                            (-0.4, 0.4, 4.6, 0.75, leaves)):
+        part("ico", (x, y, z), (r, r, r * 0.85), mat, rocky=0.2, parent=root)
+    part("sphere", (0.5, -0.5, 1.4), (0.3, 0.1, 0.25), moss, parent=root)
+    root.rotation_euler = (0, 0, math.radians(-12))
+    setup_scene(2.4, 6.2)
+
+
+def fire_salamander():
+    skin = material("peau", (0.85, 0.25, 0.05), 0.5, bump=0.3)
+    spots = material("taches", (1.0, 0.75, 0.1), 0.4, emit=(1.0, 0.6, 0.05), strength=0.8)
+    belly = material("ventre", (0.95, 0.65, 0.3), 0.6)
+    eye_mat = material("oeil", (0.9, 0.8, 0.1), 0.1, emit=(1.0, 0.85, 0.1), strength=3)
+    shine = material("reflet", (1, 1, 1), 0.1, emit=(1, 1, 1), strength=2)
+    flame = material("flamme", (1.0, 0.5, 0.05), 0.2, emit=(1.0, 0.45, 0.05), strength=6)
+    root = group("salamandre")
+    part("sphere", (0, 0.3, 0.6), (0.55, 1.1, 0.4), skin, parent=root)  # corps
+    part("sphere", (0, 0.3, 0.45), (0.45, 0.9, 0.25), belly, parent=root)
+    part("sphere", (0, -0.85, 0.7), (0.45, 0.5, 0.3), skin, parent=root)  # tête plate
+    for side in (-1, 1):
+        eye(side * 0.25, -1.05, 0.92, 0.1, eye_mat, shine, parent=root)
+        for y in (-0.4, 0.9):  # pattes écartées
+            tube([(side * 0.4, y, 0.5), (side * 0.85, y - 0.1, 0.45), (side * 0.95, y - 0.2, 0.05)],
+                 0.09, skin, taper=(1, 0.7), parent=root)
+    for x, y in ((-0.2, 0.0), (0.25, 0.4), (-0.15, 0.8), (0.1, -0.35), (0.3, -0.05)):
+        part("sphere", (x, y, 0.97), (0.1, 0.12, 0.04), spots, parent=root)
+    tube([(0, 1.3, 0.55), (0.6, 1.9, 0.5), (1.2, 1.8, 0.7), (1.5, 1.3, 1.1)], 0.22, skin,
+         taper=(1, 0.2), parent=root)
+    part("cone", (1.52, 1.25, 1.35), (0.15, 0.15, 0.4), flame, parent=root)
+    root.rotation_euler = (0, 0, math.radians(-40))
+    root.location = (-0.3, 0, 0)
+    setup_scene(0.8, 4.3)
+
+
+def ember_imp():
+    skin = material("peau", (0.6, 0.08, 0.06), 0.6, bump=0.2)
+    dark = material("sombre", (0.12, 0.04, 0.04), 0.7)
+    wing = material("aile", (0.35, 0.05, 0.05), 0.7)
+    fire = material("braise", (1.0, 0.5, 0.05), 0.2, emit=(1.0, 0.45, 0.05), strength=5)
+    eye_mat = material("oeil", (1.0, 0.8, 0.1), 0.1, emit=(1.0, 0.8, 0.1), strength=4)
+    horn = material("corne", (0.2, 0.15, 0.12), 0.5)
+    root = group("diablotin")
+    part("sphere", (0, 0, 1.1), (0.5, 0.42, 0.55), skin, parent=root)  # ventre
+    part("sphere", (0, -0.05, 1.85), (0.42, 0.4, 0.4), skin, parent=root)  # tête
+    part("cube", (0, -0.42, 1.68), (0.18, 0.03, 0.04), dark, smooth=False, parent=root)  # bouche
+    for side in (-1, 1):
+        part("sphere", (side * 0.17, -0.38, 1.92), (0.09, 0.05, 0.07), eye_mat, parent=root)
+        tube([(side * 0.25, 0, 2.15), (side * 0.45, 0, 2.45), (side * 0.38, 0.05, 2.7)], 0.08,
+             horn, taper=(1, 0.1), parent=root)
+        tube([(side * 0.45, 0, 1.4), (side * 0.75, -0.25, 1.15), (side * 0.85, -0.4, 1.4)], 0.09,
+             skin, taper=(1, 0.8), parent=root)  # bras
+        part("sphere", (side * 0.88, -0.45, 1.5), (0.16, 0.16, 0.16), fire, parent=root)
+        part("cyl", (side * 0.22, 0, 0.45), (0.1, 0.1, 0.35), dark, parent=root)  # jambes
+        part("sphere", (side * 0.22, -0.1, 0.1), (0.12, 0.18, 0.08), dark, parent=root)
+        part("cone", (side * 0.75, 0.35, 1.75), (0.55, 0.05, 0.6), wing, smooth=False,
+             rot=(0, side * -50, 0), parent=root)  # aile : cône aplati
+    tube([(0, 0.4, 0.9), (0.4, 0.8, 0.6), (0.7, 0.9, 0.9)], 0.05, dark, taper=(1, 0.5),
+         parent=root)
+    part("cone", (0.75, 0.9, 1.0), (0.08, 0.08, 0.12), dark, smooth=False, parent=root)
+    root.rotation_euler = (0, 0, math.radians(-15))
+    setup_scene(1.4, 3.4)
+
+
+def lava_drake():
+    scale_mat = material("ecailles", (0.18, 0.08, 0.06), 0.8, bump=0.9)
+    glow_cracks(scale_mat, (1.0, 0.35, 0.03), scale=4.0)
+    belly = material("ventre", (0.55, 0.3, 0.15), 0.7, bump=0.4)
+    wing = material("membrane", (0.35, 0.08, 0.05), 0.7)
+    horn = material("corne", (0.15, 0.12, 0.1), 0.5)
+    eye_mat = material("oeil", (1.0, 0.7, 0.1), 0.1, emit=(1.0, 0.7, 0.05), strength=5)
+    mouth = material("gueule", (1.0, 0.4, 0.05), 0.2, emit=(1.0, 0.4, 0.05), strength=4)
+    root = group("dragonnet")
+    part("sphere", (0, 0.4, 1.4), (0.85, 1.2, 0.8), scale_mat, parent=root)  # corps
+    part("sphere", (0, -0.1, 1.3), (0.6, 0.8, 0.55), belly, parent=root)
+    tube([(0, -0.4, 1.8), (0, -0.8, 2.6), (0, -0.9, 3.2)], 0.35, scale_mat, taper=(1, 0.75),
+         parent=root)  # cou
+    part("sphere", (0, -1.15, 3.35), (0.4, 0.6, 0.35), scale_mat, parent=root)  # tête
+    part("sphere", (0, -1.62, 3.2), (0.25, 0.2, 0.08), mouth, parent=root)  # gueule rougeoyante
+    for side in (-1, 1):
+        part("sphere", (side * 0.25, -1.5, 3.5), (0.08, 0.06, 0.06), eye_mat, parent=root)
+        tube([(side * 0.25, -0.95, 3.6), (side * 0.45, -0.7, 4.0), (side * 0.5, -0.4, 4.2)],
+             0.09, horn, taper=(1, 0.1), parent=root)
+        for y in (-0.4, 1.1):  # pattes
+            part("cyl", (side * 0.55, y, 0.5), (0.22, 0.22, 0.5), scale_mat, parent=root)
+            part("sphere", (side * 0.55, y - 0.15, 0.08), (0.27, 0.35, 0.12), horn, parent=root)
+        # Ailes : un os et une membrane en éventail.
+        tube([(side * 0.6, 0.2, 2.0), (side * 1.6, 0.3, 3.0), (side * 2.4, 0.5, 2.6)], 0.08, horn,
+             taper=(1, 0.4), parent=root)
+        part("cone", (side * 1.6, 0.4, 2.2), (0.9, 0.05, 0.9), wing, smooth=False,
+             rot=(0, side * 140, 0), parent=root)
+    tube([(0, 1.5, 1.2), (0.6, 2.3, 0.9), (1.4, 2.4, 0.8), (1.9, 1.8, 1.0)], 0.3, scale_mat,
+         taper=(1, 0.1), parent=root)  # queue
+    root.rotation_euler = (0, 0, math.radians(-20))
+    setup_scene(2.1, 5.4)
+
+
 MODELS = {
     "hero": lambda: hero(""),
     "hero_sword": lambda: hero("sword"),
     "hero_dagger": lambda: hero("dagger"),
     "hero_axe": lambda: hero("axe"),
+    "hero_spear": lambda: hero("spear"),
+    "hero_obsidian": lambda: hero("obsidian"),
     "forge_hammer": forge_hammer,
     "giant_rat": giant_rat,
     "cave_wolf": cave_wolf,
     "stone_golem": stone_golem,
     "ancient_golem": ancient_golem,
+    "wild_boar": wild_boar,
+    "giant_spider": giant_spider,
+    "ancient_treant": ancient_treant,
+    "fire_salamander": fire_salamander,
+    "ember_imp": ember_imp,
+    "lava_drake": lava_drake,
 }
 
 

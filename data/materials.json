@@ -16,5 +16,19 @@
 		"properties": { "hardness": 5, "flexibility": 2, "density": 3 }
 	},
 	"wolf_fang": { "icon": "res://assets/icons/wolf_fang.png", "name": "Croc de loup", "rarity": "normal", "sources": [] },
-	"ember_stone": { "icon": "res://assets/icons/ember_stone.png", "name": "Pierre de braise", "rarity": "rare", "sources": [] }
+	"ember_stone": { "icon": "res://assets/icons/ember_stone.png", "name": "Pierre de braise", "rarity": "rare", "sources": [] },
+	"oak_wood": { "icon": "res://assets/icons/oak_wood.png", "name": "Bois de chêne", "rarity": "normal", "sources": [] },
+	"boar_hide": {
+		"icon": "res://assets/icons/boar_hide.png", "name": "Cuir de sanglier", "rarity": "normal", "sources": [],
+		"properties": { "hardness": 1, "flexibility": 5, "density": 2 }
+	},
+	"spider_silk": {
+		"icon": "res://assets/icons/spider_silk.png", "name": "Soie d'araignée", "rarity": "rare", "sources": [],
+		"properties": { "hardness": 1, "flexibility": 6, "density": 1 }
+	},
+	"obsidian": {
+		"icon": "res://assets/icons/obsidian.png", "name": "Obsidienne", "rarity": "rare", "sources": [],
+		"properties": { "hardness": 6, "flexibility": 1, "density": 3 }
+	},
+	"drake_scale": { "icon": "res://assets/icons/drake_scale.png", "name": "Écaille de dragonnet", "rarity": "epic", "sources": [] }
 }

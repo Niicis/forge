@@ -19,7 +19,7 @@ const tap = async (x, y) => { await page.touchscreen.tap(x, y); await wait(400);
 await page.goto(url);
 await wait(8000); // chargement du moteur
 await page.screenshot({ path: "screenshots/web_menu.png" });
-await tap(195, 329); // Forger (sur le web, pas de bouton Quitter)
+await tap(195, 300); // Forger (sur le web, pas de bouton Quitter)
 await tap(195, 82); // Épée en fer
 // Chauffe : doigt maintenu 1,5 s sur la zone de jeu (le soufflet).
 await page.mouse.move(195, 400);
@@ -30,8 +30,8 @@ await page.mouse.up();
 // Donjon : menu > Donjons > Mine abandonnée > ATTAQUE puis Roulade
 await page.goto(url);
 await wait(8000);
-await tap(195, 387); // Donjons
-await tap(195, 180); // Mine abandonnée
+await tap(195, 358); // Donjons
+await tap(195, 205); // Mine abandonnée
 await tap(270, 579); // ATTAQUE
 await tap(85, 579); // Roulade
 await page.screenshot({ path: "screenshots/web_donjon.png" });

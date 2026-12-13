@@ -74,6 +74,9 @@ func test_references_exist() -> String:
 		for monster_id: String in dungeons[dungeon_id].monsters + [dungeons[dungeon_id].boss]:
 			if not monsters.has(monster_id):
 				missing.append("monstre " + monster_id)
+	for dungeon: Dictionary in dungeons.values():
+		if not ResourceLoader.exists(dungeon.background):
+			missing.append("fond " + dungeon.background)
 	for monster: Dictionary in monsters.values():
 		if not ResourceLoader.exists(monster.sprite):
 			missing.append("image " + monster.sprite)

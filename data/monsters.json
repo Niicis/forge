@@ -29,5 +29,49 @@
 			{ "item": "silver_ingot", "chance": 0.5, "min": 1, "max": 2 },
 			{ "item": "ember_stone", "chance": 0.5, "min": 1, "max": 1 }
 		]
+	},
+	"wild_boar": {
+		"name": "Sanglier des bois", "sprite": "res://assets/sprites/wild_boar.png", "hp": 65, "attack": 12, "defense": 3, "attack_speed": 11,
+		"loot": [
+			{ "item": "boar_hide", "chance": 0.75, "min": 1, "max": 2 },
+			{ "item": "oak_wood", "chance": 0.3, "min": 1, "max": 1 }
+		]
+	},
+	"giant_spider": {
+		"name": "Araignée géante", "sprite": "res://assets/sprites/giant_spider.png", "hp": 50, "attack": 9, "defense": 1, "attack_speed": 18,
+		"loot": [
+			{ "item": "spider_silk", "chance": 0.7, "min": 1, "max": 2 },
+			{ "item": "small_potion", "chance": 0.15, "min": 1, "max": 1 }
+		]
+	},
+	"ancient_treant": {
+		"name": "Vieil Ent", "sprite": "res://assets/sprites/ancient_treant.png", "hp": 340, "attack": 30, "defense": 7, "attack_speed": 8,
+		"loot": [
+			{ "item": "oak_wood", "chance": 1.0, "min": 2, "max": 4 },
+			{ "item": "spider_silk", "chance": 0.5, "min": 1, "max": 2 },
+			{ "item": "small_potion", "chance": 0.5, "min": 1, "max": 1 }
+		]
+	},
+	"fire_salamander": {
+		"name": "Salamandre de feu", "sprite": "res://assets/sprites/fire_salamander.png", "hp": 100, "attack": 15, "defense": 4, "attack_speed": 13,
+		"loot": [
+			{ "item": "obsidian", "chance": 0.45, "min": 1, "max": 1 },
+			{ "item": "ember_stone", "chance": 0.4, "min": 1, "max": 1 }
+		]
+	},
+	"ember_imp": {
+		"name": "Diablotin de braise", "sprite": "res://assets/sprites/ember_imp.png", "hp": 75, "attack": 13, "defense": 2, "attack_speed": 19,
+		"loot": [
+			{ "item": "ember_stone", "chance": 0.6, "min": 1, "max": 1 },
+			{ "item": "small_potion", "chance": 0.2, "min": 1, "max": 1 }
+		]
+	},
+	"lava_drake": {
+		"name": "Dragonnet de lave", "sprite": "res://assets/sprites/lava_drake.png", "hp": 420, "attack": 34, "defense": 10, "attack_speed": 10,
+		"loot": [
+			{ "item": "drake_scale", "chance": 1.0, "min": 2, "max": 3 },
+			{ "item": "obsidian", "chance": 0.8, "min": 1, "max": 2 },
+			{ "item": "ember_stone", "chance": 0.5, "min": 1, "max": 1 }
+		]
 	}
 }
