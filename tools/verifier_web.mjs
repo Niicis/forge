@@ -21,7 +21,11 @@ await wait(8000); // chargement du moteur
 await page.screenshot({ path: "screenshots/web_menu.png" });
 await tap(195, 358); // Forger
 await tap(195, 82); // Épée en fer
-for (let i = 0; i < 5; i++) await tap(195, 607); // Frapper !
+// Chauffe : doigt maintenu 1,5 s sur la zone de jeu (le soufflet).
+await page.mouse.move(195, 650);
+await page.mouse.down();
+await wait(1500);
 await page.screenshot({ path: "screenshots/web_forge.png" });
+await page.mouse.up();
 await browser.close();
 console.log(errors.length ? "Erreurs :\n" + errors.join("\n") : "Aucune erreur dans la console du navigateur");

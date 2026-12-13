@@ -11,7 +11,7 @@ const REQUIRED_FIELDS := {
 	"recipes": ["result", "materials", "forge_level"],
 	"stats": ["name"],
 	"starting_inventory": ["count"],
-	"forge_phases": ["name", "hint", "hits", "speed", "target", "zone"],
+	"forge_phases": ["type", "name", "hint"],
 }
 
 var tables: Dictionary = {}

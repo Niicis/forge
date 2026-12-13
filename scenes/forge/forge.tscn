@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://cforgescene001"]
+[gd_scene load_steps=2 format=3 uid="uid://cforgescene001"]
 
 [ext_resource type="Script" path="res://scenes/forge/forge.gd" id="1_forge"]
-[ext_resource type="Script" path="res://ui/timing_bar.gd" id="2_bar"]
 
 [node name="Forge" type="Control"]
 layout_mode = 3
@@ -39,6 +38,7 @@ layout_mode = 2
 theme_override_constants/separation = 48
 
 [node name="Left" type="VBoxContainer" parent="Margin/Columns"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -62,6 +62,7 @@ text = "Retour au menu"
 [node name="Right" type="VBoxContainer" parent="Margin/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 24
 
 [node name="PhaseLabel" type="Label" parent="Margin/Columns/Right"]
@@ -73,21 +74,14 @@ text = "La forge"
 [node name="HintLabel" type="Label" parent="Margin/Columns/Right"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Choisis une recette à gauche."
+text = "Choisis une recette."
 autowrap_mode = 3
 
-[node name="TimingBar" type="Control" parent="Margin/Columns/Right"]
+[node name="PhaseArea" type="Control" parent="Margin/Columns/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 280)
 layout_mode = 2
-script = ExtResource("2_bar")
-
-[node name="StrikeButton" type="Button" parent="Margin/Columns/Right"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Frapper !"
+size_flags_vertical = 3
 
 [node name="ResultLabel" type="Label" parent="Margin/Columns/Right"]
 unique_name_in_owner = true

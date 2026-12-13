@@ -28,7 +28,11 @@ func _initialize() -> void:
 	for file in DirAccess.get_files_at("res://tests/"):
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
 			continue
+		var errors_before_load := errors.count
 		var suite: Object = load("res://tests/" + file).new()
+		if errors.count > errors_before_load:
+			failed += 1
+			print("  ÉCHEC %s : le fichier ne compile pas (voir au-dessus)" % file)
 		for method in suite.get_method_list():
 			var test_name: String = method.name
 			if not test_name.begins_with("test_"):
