@@ -1,6 +1,7 @@
 extends Control
 ## Forge : choisir une recette, puis réussir les phases du mini-jeu
-## (data/forge_phases.json, dans l'ordre du fichier). La moyenne des scores donne la qualité.
+## (data/forge_phases.json, dans l'ordre du fichier). La moyenne des scores donne la qualité,
+## puis l'objet reçoit son rang et ses effets (Craft.enchant).
 
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 ## Mécanique de chaque `type` de phase.
@@ -16,6 +17,7 @@ var _metal: Dictionary = {}
 var _phases: Array = []
 var _phase_index := 0
 var _scores: Array[float] = []
+var _rng := RandomNumberGenerator.new()
 
 @onready var recipe_list: VBoxContainer = %RecipeList
 @onready var phase_label: Label = %PhaseLabel
@@ -25,6 +27,7 @@ var _scores: Array[float] = []
 
 
 func _ready() -> void:
+	_rng.randomize()
 	_phases = Data.get_table("forge_phases").values()
 	%BackButton.pressed.connect(get_tree().change_scene_to_file.bind(MENU_SCENE))
 	resized.connect(_fit_to_screen)
@@ -70,6 +73,7 @@ func _begin_phase() -> void:
 	current_phase.done.connect(_on_phase_done)
 	phase_area.add_child(current_phase)
 	phase_label.text = "%s (%d/%d)" % [phase.name, _phase_index + 1, _phases.size()]
+	phase_label.remove_theme_color_override("font_color")
 	hint_label.text = phase.hint
 
 
@@ -87,12 +91,15 @@ func _finish() -> void:
 	var recipe := Data.get_entry("recipes", _recipe_id)
 	var item := Data.get_entry("items", recipe.result)
 	var metal_mults := Craft.metal_multipliers(_metal, Data.get_table("metal_properties"))
-	var crafted := Craft.craft(recipe, item, Craft.quality(_scores), GameState.inventory, metal_mults)
+	var quality := Craft.quality(_scores)
+	var crafted := Craft.craft(recipe, item, quality, GameState.inventory, metal_mults)
+	Craft.enchant(crafted, recipe, quality, _rng)
 	GameState.save()
 	_recipe_id = ""
 	_clear_phase()
 	_fit_to_screen()
-	phase_label.text = "Forgé !"
+	phase_label.text = "Forgé ! Rang %s" % Data.get_entry("ranks", crafted.rank).name
+	phase_label.add_theme_color_override("font_color", ItemText.rank_color(crafted))
 	hint_label.text = "Choisis une autre recette."
 	result_label.text = _scores_text() + "\n" + ItemText.describe(crafted)
 	_fill_recipes()

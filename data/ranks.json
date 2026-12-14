@@ -1,0 +1,7 @@
+{
+	"normal": { "name": "Normal", "color": "#d9d4cc", "stat_mult": 1.0, "effects": 0 },
+	"rare": { "name": "Rare", "color": "#5aa9ff", "stat_mult": 1.1, "effects": 1 },
+	"epic": { "name": "Épique", "color": "#c27bff", "stat_mult": 1.2, "effects": 2 },
+	"legendary": { "name": "Légendaire", "color": "#ffa040", "stat_mult": 1.35, "effects": 3 },
+	"mythic": { "name": "Mythique", "color": "#ff5577", "stat_mult": 1.5, "effects": 4 }
+}

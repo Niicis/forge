@@ -51,6 +51,22 @@
 		"title": "Usure",
 		"text": "Les armes s'usent quand elles frappent, les armures quand tu es touché. Un objet cassé ne compte plus : forge-en un nouveau."
 	},
+	"ranks": {
+		"title": "Rangs",
+		"text": "Chaque objet forgé a un rang : Normal, Rare, Épique, Légendaire ou Mythique (couleur de son nom). Le rang de départ vient du matériau le plus rare de la recette ; un très bon travail à la forge peut le faire monter d'un ou deux crans. Plus le rang est haut, plus les stats sont fortes."
+	},
+	"effects": {
+		"title": "Effets",
+		"text": "Un objet Rare a 1 effet, Épique 2, Légendaire 3, Mythique 4. Force, Robustesse, Vitalité, Célérité : + Attaque, Défense, PV, Vitesse. Feu : chaque coup brûle le monstre. Vol de vie : tes coups te soignent. Critique : chance de double dégâts. Épines : renvoie une part des coups reçus. Solide : chance de ne pas s'user."
+	},
+	"sets": {
+		"title": "Panoplies",
+		"text": "Les objets d'une même panoplie (fer, cuivre, chasseur, dragonnet) donnent des bonus quand tu en portes plusieurs (2, 3, 4 ou 6 pièces). L'inventaire montre tes panoplies et les paliers atteints ; ceux pas encore atteints sont entre parenthèses."
+	},
+	"melt": {
+		"title": "Fondre",
+		"text": "Un objet brisé ne sert plus à rien : dans l'inventaire, touche « Fondre » à côté de lui pour récupérer environ un tiers des matériaux de sa recette (au moins 1 du métal)."
+	},
 	"save": {
 		"title": "Sauvegarde",
 		"text": "La partie est sauvegardée toute seule après chaque objet forgé, chaque changement d'équipement et chaque retour de donjon. Une expédition en cours n'est pas sauvegardée."

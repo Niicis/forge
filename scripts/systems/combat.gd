@@ -7,6 +7,7 @@ extends RefCounted
 ## Trois sorts, liés à l'arme (data/spells.json) : strike (gros coup), stun (étourdit et coupe
 ## l'annonce), guard (pare les coups), bleed (dégâts dans le temps). Chacun a son temps de recharge.
 ## Chaque coup porté use l'arme, chaque coup reçu use les armures (Résistance).
+## Effets des objets et des panoplies (voir Gear) : Feu, Vol de vie, Critique, Épines, Solide.
 
 enum MonsterState { IDLE, WINDUP, OPEN, STUNNED }
 
@@ -24,6 +25,7 @@ const OPEN_TIME := 0.9
 const OPEN_BONUS := 1.5
 const SWAP_RECOVERY := 0.6  ## temps pour changer d'arme
 const SWAP_SPELL_DELAY := 2.0  ## les sorts de la nouvelle arme ne sont pas prêts tout de suite
+const FIRE_TIME := 3.0  ## la brûlure de l'effet Feu se fait sur 3 s
 
 var hero_hp: int
 var monster: Dictionary  ## entrée de data/monsters.json
@@ -65,7 +67,8 @@ func _init(
 	_say("%s apparaît !" % monster.name)
 
 
-## Stats de base + celles des objets portés pas brisés (la Résistance ne s'additionne pas).
+## Stats de base + celles des objets portés pas brisés (la Résistance ne s'additionne pas),
+## + effets « stat » et bonus de panoplie.
 static func total_stats(base: Dictionary, equipment: Array) -> Dictionary:
 	var total := base.duplicate()
 	for item: Dictionary in equipment:
@@ -74,6 +77,9 @@ static func total_stats(base: Dictionary, equipment: Array) -> Dictionary:
 		for stat: String in item.stats:
 			if stat != "durability":
 				total[stat] = total.get(stat, 0) + item.stats[stat]
+	var extra := Gear.bonus_stats(equipment)
+	for stat: String in extra:
+		total[stat] = total.get(stat, 0) + extra[stat]
 	return total
 
 
@@ -207,6 +213,11 @@ func _monster_strikes() -> void:
 	hero_hp = maxi(0, hero_hp - damage)
 	hurt_flash = 0.25
 	_say("%s te frappe : %d dégâts." % [monster.name, damage])
+	var thorns: int = Gear.proc_totals(_equipment).get("thorns", 0)
+	if thorns > 0:
+		var back := maxi(1, roundi(damage * thorns / 100.0))
+		_say("Épines : %d dégâts renvoyés." % back)
+		_hurt_monster(back)
 	_wear("armor")
 	if hero_hp <= 0:
 		_say("Tu es à terre...")
@@ -215,10 +226,20 @@ func _monster_strikes() -> void:
 
 ## Coup porté au monstre (x `power`, x1,5 s'il est ouvert) ; use l'arme.
 func _hit(power: float) -> int:
+	var procs := Gear.proc_totals(_equipment)
 	var damage := _damage(hero_stats().attack * power, monster.defense)
 	if is_open():
 		damage = roundi(damage * OPEN_BONUS)
+	if procs.get("crit", 0) > 0 and _rng.randf() * 100.0 < procs.crit:
+		damage *= 2
+		_say("Coup critique !")
 	_hurt_monster(damage)
+	if procs.get("lifesteal", 0) > 0:
+		var max_hp := int(hero_stats().hp)
+		hero_hp = mini(max_hp, hero_hp + maxi(1, roundi(damage * procs.lifesteal / 100.0)))
+	if procs.get("fire", 0) > 0 and not is_over():
+		_bleed_left += hero_stats().attack * procs.fire / 100.0
+		_bleed_time = maxf(_bleed_time, FIRE_TIME)
 	hit_flash = 0.15
 	_wear("weapon")
 	return damage
@@ -259,8 +280,11 @@ func _damage(attack_stat: float, defense_stat: float) -> int:
 
 
 func _wear(item_type: String) -> void:
+	var sturdy: int = Gear.proc_totals(_equipment).get("sturdy", 0)
 	for item: Dictionary in _equipment:
 		if item.get("type") == item_type and item.has("durability_left") and not is_broken(item):
+			if sturdy > 0 and _rng.randf() * 100.0 < sturdy:
+				continue  # effet Solide : pas d'usure cette fois
 			item.durability_left -= 1
 			if is_broken(item):
 				_say("%s se brise !" % item.name)

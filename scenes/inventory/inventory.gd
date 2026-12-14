@@ -1,7 +1,8 @@
 extends Control
 ## Inventaire : le corps du héros avec ses emplacements autour (data/slots.json), puis les objets
 ## qui vont dans l'emplacement choisi (toucher = porter / enlever), puis les matériaux.
-## Les autres objets forgés suivent, sous « Autres objets ».
+## Les autres objets forgés suivent, sous « Autres objets ». Nom en couleur du rang.
+## Un objet brisé a un bouton « Fondre » (rend une partie des matériaux de sa recette).
 ## Ouvert depuis le menu, ou en combat (`embedded` : le bouton du haut émet `closed`).
 
 signal closed
@@ -15,6 +16,7 @@ const BROKEN := Color(1, 0.45, 0.45)
 var embedded := false
 var selected_slot := "weapon_1"
 var _slot_buttons: Dictionary = {}  ## emplacement -> Button
+var _melt_text := ""  ## résultat de la dernière fonte, montré en haut de la liste
 
 
 func _ready() -> void:
@@ -54,6 +56,15 @@ func use_item(item: Dictionary) -> void:
 	refresh()
 
 
+func melt_item(item: Dictionary) -> void:
+	var returned := GameState.melt(item)
+	var parts: PackedStringArray = []
+	for material_id: String in returned:
+		parts.append("%s × %d" % [Data.display_name(material_id), returned[material_id]])
+	_melt_text = "%s fondu : %s" % [item.name, ", ".join(parts)]
+	refresh()
+
+
 func refresh() -> void:
 	var slots := Data.get_table("slots")
 	for slot_id: String in _slot_buttons:
@@ -65,6 +76,9 @@ func refresh() -> void:
 		if not item.is_empty() and Combat.is_broken(item):
 			button.modulate = BROKEN
 	%HeroLabel.text = ItemText.hero_text(GameState.hero_stats())
+	var sets := ItemText.sets_text(GameState.worn_items())
+	if sets != "":
+		%HeroLabel.text += "\n" + sets
 	var slot: Dictionary = slots[selected_slot]
 	%SlotTitle.text = slot.name + (" (arme de rechange)" if slot.get("spare", false) else "")
 	_fill_items(slot.accepts)
@@ -73,10 +87,17 @@ func refresh() -> void:
 
 func _fill_items(accepts: String) -> void:
 	_clear(%ItemsList)
+	if _melt_text != "":
+		var notice := Label.new()
+		notice.text = _melt_text
+		notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		notice.add_theme_color_override("font_color", SELECTED)
+		%ItemsList.add_child(notice)
+		_melt_text = ""
 	var others: Array[Dictionary] = []
 	for item: Dictionary in GameState.inventory.items:
 		if item.slot == accepts:
-			%ItemsList.add_child(_item_button(item))
+			%ItemsList.add_child(_item_row(item))
 		else:
 			others.append(item)
 	if %ItemsList.get_child_count() == 0:
@@ -90,7 +111,23 @@ func _fill_items(accepts: String) -> void:
 		title.add_theme_color_override("font_color", SELECTED)
 		%ItemsList.add_child(title)
 		for item in others:
-			%ItemsList.add_child(_item_button(item))
+			%ItemsList.add_child(_item_row(item))
+
+
+## Le bouton de l'objet, suivi de « Fondre » s'il est brisé.
+func _item_row(item: Dictionary) -> Control:
+	var button := _item_button(item)
+	if not Combat.is_broken(item):
+		return button
+	var row := HBoxContainer.new()
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var melt := Button.new()
+	melt.text = "Fondre"
+	melt.custom_minimum_size = Vector2(96, 64)
+	melt.pressed.connect(melt_item.bind(item))
+	row.add_child(button)
+	row.add_child(melt)
+	return row
 
 
 func _item_button(item: Dictionary) -> Button:
@@ -104,6 +141,7 @@ func _item_button(item: Dictionary) -> Button:
 	var worn_in := GameState.slot_of(item)
 	var mark := "" if worn_in == "" else "[%s] " % slots[worn_in].name
 	button.text = mark + ItemText.describe(item)
+	button.add_theme_color_override("font_color", ItemText.rank_color(item))
 	button.pressed.connect(use_item.bind(item))
 	return button
 

@@ -135,5 +135,26 @@ func worn_items() -> Array:
 	return worn
 
 
+## Fond un objet brisé : il disparaît et rend une partie des matériaux de sa recette.
+## Renvoie les matériaux rendus ({} si l'objet n'est pas brisé ou sans recette).
+func melt(item: Dictionary) -> Dictionary:
+	if not Combat.is_broken(item):
+		return {}
+	var recipe := {}
+	var recipes := Data.get_table("recipes")
+	for recipe_id: String in recipes:
+		if recipes[recipe_id].result == item.id:
+			recipe = recipes[recipe_id]
+	if recipe.is_empty():
+		return {}
+	var returned := Craft.melt_return(recipe)
+	for material_id: String in returned:
+		inventory.add_material(material_id, returned[material_id])
+	unequip(slot_of(item))
+	inventory.items.erase(item)
+	save()
+	return returned
+
+
 func hero_stats() -> Dictionary:
 	return Combat.total_stats(Data.get_entry("hero", "base"), worn_items())

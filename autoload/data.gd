@@ -22,6 +22,9 @@ const REQUIRED_FIELDS := {
 	"starting_inventory": ["count"],
 	"forge_phases": ["type", "name", "hint"],
 	"guide": ["title", "text"],
+	"ranks": ["name", "color", "stat_mult", "effects"],
+	"effects": ["name", "type", "types", "min", "max"],
+	"sets": ["name", "bonuses"],
 }
 
 var tables: Dictionary = {}

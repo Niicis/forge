@@ -1,0 +1,11 @@
+{
+	"strength": { "name": "Force", "type": "stat", "stat": "attack", "types": ["weapon", "armor", "accessory"], "min": 2, "max": 5 },
+	"toughness": { "name": "Robustesse", "type": "stat", "stat": "defense", "types": ["armor", "accessory"], "min": 2, "max": 5 },
+	"vitality": { "name": "Vitalité", "type": "stat", "stat": "hp", "types": ["armor", "accessory"], "min": 8, "max": 20 },
+	"swiftness": { "name": "Célérité", "type": "stat", "stat": "attack_speed", "types": ["weapon", "armor", "accessory"], "min": 1, "max": 3 },
+	"fire": { "name": "Feu", "type": "proc", "percent": true, "types": ["weapon"], "min": 10, "max": 25, "help": "chaque coup brûle le monstre (part de l'Attaque, en 3 s)" },
+	"lifesteal": { "name": "Vol de vie", "type": "proc", "percent": true, "types": ["weapon", "accessory"], "min": 4, "max": 10, "help": "rend une part des dégâts infligés en PV" },
+	"crit": { "name": "Critique", "type": "proc", "percent": true, "types": ["weapon", "accessory"], "min": 8, "max": 18, "help": "chance de faire double dégâts" },
+	"thorns": { "name": "Épines", "type": "proc", "percent": true, "types": ["armor"], "min": 15, "max": 35, "help": "renvoie une part des dégâts reçus" },
+	"sturdy": { "name": "Solide", "type": "proc", "percent": true, "types": ["weapon", "armor"], "min": 15, "max": 35, "help": "chance de ne pas s'user" }
+}

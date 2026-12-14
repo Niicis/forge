@@ -1,6 +1,17 @@
 {
-	"attack": { "name": "Attaque" },
-	"attack_speed": { "name": "Vitesse" },
-	"defense": { "name": "Défense" },
-	"durability": { "name": "Résistance" }
+	"hp": {
+		"name": "PV"
+	},
+	"attack": {
+		"name": "Attaque"
+	},
+	"attack_speed": {
+		"name": "Vitesse"
+	},
+	"defense": {
+		"name": "Défense"
+	},
+	"durability": {
+		"name": "Résistance"
+	}
 }

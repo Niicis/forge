@@ -45,6 +45,11 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
   (une fonction par donjon, liste `BACKGROUNDS`) ; chemin dans le champ `background` de `dungeons.json`.
 - Équipement : emplacements dans `data/slots.json` (`accepts` = le `slot` des objets ; `spare` = arme de rechange, ne compte
   pas dans les stats, échangée en combat). Voir `GameState.equip()`, `worn_items()`, `main_weapon()`.
+- Rangs, effets, panoplies (étape 2) : `data/ranks.json` (dans l'ordre, la rareté d'un matériau = un id de rang),
+  `data/effects.json` (`stat` ou `proc`, valeurs entières, `types` d'objets permis), `data/sets.json` (+ champ `set`
+  des objets). `Craft.enchant()` après `Craft.craft()` dans la forge ; `Gear` (stats en plus, effets « proc »,
+  paliers de panoplie) lu par `Combat`. Fonte d'un objet brisé : `GameState.melt()` / `Craft.melt_return()`.
+  Les classes appelées par un script `-s` (simulation) passent par `Gear.db()` au lieu du nom `Data`.
 - Sauvegarde : `GameState.save()` → `user://sauvegarde.json` (`SAVE_VERSION`, `to_dict()` / `from_dict()`), appelée après
   un craft, un changement d'équipement et au retour de donjon ; jamais quand le jeu est lancé par `-s` (tests, captures).
 - Guide des actions (bouton du menu) : `data/guide.json` (une section `title` + `text` par entrée, dans l'ordre du

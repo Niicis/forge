@@ -1,0 +1,30 @@
+{
+	"iron": {
+		"name": "Panoplie de fer",
+		"bonuses": {
+			"2": { "stats": { "defense": 3 } },
+			"4": { "stats": { "defense": 5, "hp": 15 } },
+			"6": { "stats": { "attack": 5 }, "effects": { "sturdy": 30 } }
+		}
+	},
+	"copper": {
+		"name": "Panoplie de cuivre",
+		"bonuses": {
+			"2": { "stats": { "attack_speed": 3 }, "effects": { "lifesteal": 5 } }
+		}
+	},
+	"hunter": {
+		"name": "Panoplie du chasseur",
+		"bonuses": {
+			"2": { "stats": { "attack_speed": 3 } },
+			"3": { "effects": { "crit": 15 } }
+		}
+	},
+	"drake": {
+		"name": "Panoplie du dragonnet",
+		"bonuses": {
+			"2": { "stats": { "defense": 5 } },
+			"3": { "effects": { "fire": 25 } }
+		}
+	}
+}
