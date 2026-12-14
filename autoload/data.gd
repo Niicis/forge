@@ -15,7 +15,7 @@ const REQUIRED_FIELDS := {
 	"metal_properties": ["name", "stat_bonus"],
 	"hero": ["hp", "attack", "defense", "attack_speed"],
 	"consumables": ["name", "heal", "icon"],
-	"monsters": ["name", "sprite", "hp", "attack", "defense", "attack_speed", "loot"],
+	"monsters": ["name", "sprite", "hp", "attack", "defense", "attack_speed", "loot", "xp"],
 	"sprites": ["path"],
 	"dungeons": ["name", "monsters", "boss", "rooms", "recommended_level", "background"],
 	"stats": ["name"],
@@ -25,6 +25,7 @@ const REQUIRED_FIELDS := {
 	"ranks": ["name", "color", "stat_mult", "effects"],
 	"effects": ["name", "type", "types", "min", "max"],
 	"sets": ["name", "bonuses"],
+	"progression": ["name", "xp_base", "xp_growth", "max_level"],
 }
 
 var tables: Dictionary = {}

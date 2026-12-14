@@ -46,7 +46,7 @@ func test_spare_weapon_does_not_count() -> String:
 		spare.stats = {"attack": 50}
 		GameState.equip(spare, "weapon_2")
 		var attack: int = GameState.hero_stats().attack
-		return "" if attack == int(Data.get_entry("hero", "base").attack) else "rechange comptée")
+		return "" if attack == int(GameState.base_stats().attack) else "rechange comptée")
 
 
 ## Sauvegarde puis rechargement (en passant par le texte JSON, comme le vrai fichier).
@@ -74,3 +74,13 @@ func test_save_round_trip() -> String:
 	if typeof(items[0].stats.attack) != TYPE_INT or items[0].durability_left != 12:
 		return "stats ou usure pas redevenues entières"
 	return ""
+
+
+## XP et niveaux : passage de niveau, reste d'XP, arrêt au niveau maximum.
+func test_progress_levels() -> String:
+	var track := {"xp_base": 10, "xp_growth": 2.0, "max_level": 3}
+	var result := Progress.add(track, 1, 5, 20)  # 25 XP : 10 pour le niv. 2, 15 sur 20
+	if result != [2, 15]:
+		return "niveau 1 + 25 XP : %s au lieu de [2, 15]" % [result]
+	result = Progress.add(track, 2, 15, 500)
+	return "" if result == [3, 0] else "niveau max : %s" % [result]

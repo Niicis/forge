@@ -16,6 +16,13 @@ var inventory := Inventory.new()
 ## (le même Dictionary que dans l'inventaire).
 var equipment: Dictionary = {}
 var current_dungeon := ""
+## Niveaux (data/progression.json) : héros (XP des monstres) et forgeron (XP des crafts).
+var hero_level := 1
+var hero_xp := 0
+var forge_level := 1
+var forge_xp := 0
+var crafted_count := 0
+var monsters_defeated := 0
 
 
 func _ready() -> void:
@@ -50,6 +57,9 @@ func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION, "materials": inventory.materials,
 		"items": inventory.items, "equipment": worn,
+		"hero_level": hero_level, "hero_xp": hero_xp,
+		"forge_level": forge_level, "forge_xp": forge_xp,
+		"crafted_count": crafted_count, "monsters_defeated": monsters_defeated,
 	}
 
 
@@ -73,6 +83,12 @@ func from_dict(saved: Dictionary) -> bool:
 		var index := int(worn[slot_id])
 		if index >= 0 and index < inventory.items.size():
 			equip(inventory.items[index], slot_id)
+	hero_level = int(saved.get("hero_level", 1))
+	hero_xp = int(saved.get("hero_xp", 0))
+	forge_level = int(saved.get("forge_level", 1))
+	forge_xp = int(saved.get("forge_xp", 0))
+	crafted_count = int(saved.get("crafted_count", 0))
+	monsters_defeated = int(saved.get("monsters_defeated", 0))
 	return true
 
 
@@ -157,4 +173,43 @@ func melt(item: Dictionary) -> Dictionary:
 
 
 func hero_stats() -> Dictionary:
-	return Combat.total_stats(Data.get_entry("hero", "base"), worn_items())
+	return Combat.total_stats(base_stats(), worn_items())
+
+
+## Stats du héros sans équipement : base + gains de chaque niveau au-dessus du 1er.
+func base_stats() -> Dictionary:
+	var stats := Data.get_entry("hero", "base").duplicate()
+	var per_level: Dictionary = Data.get_entry("progression", "hero").get("per_level", {})
+	for stat: String in per_level:
+		stats[stat] = stats.get(stat, 0) + int(per_level[stat]) * (hero_level - 1)
+	return stats
+
+
+## Un monstre vaincu : son XP va au héros. Renvoie l'XP gagnée.
+func note_victory(monster: Dictionary) -> int:
+	monsters_defeated += 1
+	var amount := int(monster.get("xp", 0))
+	var result := Progress.add(Data.get_entry("progression", "hero"), hero_level, hero_xp, amount)
+	hero_level = result[0]
+	hero_xp = result[1]
+	return amount
+
+
+## Un objet forgé : XP de forgeron = xp_per_craft × qualité + xp_per_rank × rang.
+## Renvoie l'XP gagnée.
+func note_craft(item: Dictionary) -> int:
+	crafted_count += 1
+	var track := Data.get_entry("progression", "forge")
+	var rank_index: int = Data.get_table("ranks").keys().find(item.get("rank", "normal"))
+	var amount := roundi(float(track.xp_per_craft) * float(item.quality))
+	amount += int(track.xp_per_rank) * maxi(rank_index, 0)
+	var result := Progress.add(track, forge_level, forge_xp, amount)
+	forge_level = result[0]
+	forge_xp = result[1]
+	return amount
+
+
+## Chance en plus (0 à 1) de faire monter le rang d'un objet, selon le niveau de forgeron.
+func rank_bonus() -> float:
+	var per_level := float(Data.get_entry("progression", "forge").rank_chance_per_level)
+	return per_level * (forge_level - 1) / 100.0

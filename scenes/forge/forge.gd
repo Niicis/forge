@@ -93,7 +93,9 @@ func _finish() -> void:
 	var metal_mults := Craft.metal_multipliers(_metal, Data.get_table("metal_properties"))
 	var quality := Craft.quality(_scores)
 	var crafted := Craft.craft(recipe, item, quality, GameState.inventory, metal_mults)
-	Craft.enchant(crafted, recipe, quality, _rng)
+	Craft.enchant(crafted, recipe, quality, _rng, GameState.rank_bonus())
+	var level_before := GameState.forge_level
+	var xp := GameState.note_craft(crafted)
 	GameState.save()
 	_recipe_id = ""
 	_clear_phase()
@@ -102,6 +104,9 @@ func _finish() -> void:
 	phase_label.add_theme_color_override("font_color", ItemText.rank_color(crafted))
 	hint_label.text = "Choisis une autre recette."
 	result_label.text = _scores_text() + "\n" + ItemText.describe(crafted)
+	result_label.text += "\n+%d XP de forgeron" % xp
+	if GameState.forge_level > level_before:
+		result_label.text += " — Forgeron niveau %d !" % GameState.forge_level
 	_fill_recipes()
 
 
@@ -136,6 +141,7 @@ func _fill_recipes() -> void:
 		button.disabled = not GameState.inventory.has_all(recipe.materials)
 		button.pressed.connect(start_recipe.bind(recipe_id))
 		recipe_list.add_child(button)
+	TouchScroll.pass_through(recipe_list.get_parent())
 
 
 func _cost_text(cost: Dictionary) -> String:

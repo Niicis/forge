@@ -21,7 +21,7 @@
 	},
 	"inventory": {
 		"title": "Inventaire",
-		"text": "Tous tes objets forgés y sont : ceux de la case choisie d'abord, puis « Autres objets ». Touche un objet pour le porter (il va dans sa case) ; touche une case du corps (casque, bras, torse, anneau, bouclier, jambes, bottes, arme 1, arme 2) pour voir ce qui peut y aller. L'arme 1 est celle en main ; l'arme 2 est une arme de rechange (elle ne compte pas dans tes statistiques)."
+		"text": "Tous tes objets forgés y sont : ceux de la case choisie d'abord, puis « Autres objets ». Touche un objet pour le porter (il va dans sa case) ; touche une case du corps (casque, bras, torse, anneau, bouclier, jambes, bottes, arme 1, arme 2) pour voir ce qui peut y aller. L'onglet « Personnage » montre tes niveaux, tes barres d'XP, le détail de tes stats, tes effets actifs et tes panoplies. Pour faire défiler, glisse le doigt n'importe où dans la liste. L'arme 1 est celle en main ; l'arme 2 est une arme de rechange (elle ne compte pas dans tes statistiques)."
 	},
 	"dungeons": {
 		"title": "Donjons",
@@ -50,6 +50,10 @@
 	"wear": {
 		"title": "Usure",
 		"text": "Les armes s'usent quand elles frappent, les armures quand tu es touché. Un objet cassé ne compte plus : forge-en un nouveau."
+	},
+	"levels": {
+		"title": "Niveaux et XP",
+		"text": "Deux niveaux : le Héros gagne de l'XP en battant des monstres (chaque niveau : +6 PV, +1 Attaque, +1 Défense) ; le Forgeron gagne de l'XP à chaque objet forgé (plus si le craft est réussi et le rang haut), et chaque niveau augmente la chance de faire monter le rang de tes objets."
 	},
 	"ranks": {
 		"title": "Rangs",

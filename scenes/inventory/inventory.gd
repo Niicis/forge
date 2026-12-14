@@ -3,6 +3,7 @@ extends Control
 ## qui vont dans l'emplacement choisi (toucher = porter / enlever), puis les matériaux.
 ## Les autres objets forgés suivent, sous « Autres objets ». Nom en couleur du rang.
 ## Un objet brisé a un bouton « Fondre » (rend une partie des matériaux de sa recette).
+## Onglet « Personnage » : niveaux et XP (héros, forgeron), stats détaillées, effets, panoplies.
 ## Ouvert depuis le menu, ou en combat (`embedded` : le bouton du haut émet `closed`).
 
 signal closed
@@ -12,6 +13,8 @@ const SLOT_SIZE := Vector2(84, 84)
 const ICON_WIDTH := 52
 const SELECTED := Color(1, 0.75, 0.35)
 const BROKEN := Color(1, 0.45, 0.45)
+const HEADER := Color(1, 0.6, 0.2)
+const XP_COLORS := {"hero": Color(0.35, 0.75, 0.4), "forge": Color(1, 0.6, 0.2)}
 
 var embedded := false
 var selected_slot := "weapon_1"
@@ -33,9 +36,28 @@ func _ready() -> void:
 		button.pressed.connect(select_slot.bind(slot_id))
 		%BodyPanel.add_child(button)
 		_slot_buttons[slot_id] = button
+	var tabs := ButtonGroup.new()
+	%EquipmentTab.button_group = tabs
+	%SheetTab.button_group = tabs
+	%EquipmentTab.pressed.connect(show_sheet.bind(false))
+	%SheetTab.pressed.connect(show_sheet.bind(true))
 	%BodyPanel.resized.connect(_place_slots)
 	_place_slots()
 	refresh()
+
+
+## Onglet « Personnage » (true) ou « Équipement » (false).
+func show_sheet(on: bool) -> void:
+	for node: Control in [
+		%BodyPanel, %HeroLabel, %SlotTitle, %ItemsList, %MaterialsTitle, %MaterialsList
+	]:
+		node.visible = not on
+	%Sheet.visible = on
+	%SheetTab.set_pressed_no_signal(on)
+	%EquipmentTab.set_pressed_no_signal(not on)
+	%Scroll.scroll_vertical = 0
+	if on:
+		_fill_sheet()
 
 
 func select_slot(slot_id: String) -> void:
@@ -83,6 +105,7 @@ func refresh() -> void:
 	%SlotTitle.text = slot.name + (" (arme de rechange)" if slot.get("spare", false) else "")
 	_fill_items(slot.accepts)
 	_fill_materials()
+	TouchScroll.pass_through(%Scroll)
 
 
 func _fill_items(accepts: String) -> void:
@@ -167,6 +190,83 @@ func _fill_materials() -> void:
 		row.add_child(icon)
 		row.add_child(label)
 		%MaterialsList.add_child(row)
+
+
+func _fill_sheet() -> void:
+	_clear(%Sheet)
+	_add_track("hero", GameState.hero_level, GameState.hero_xp)
+	var base := Data.get_entry("hero", "base")
+	var leveled := GameState.base_stats()
+	var total := GameState.hero_stats()
+	for stat: String in total:
+		var stat_name: String = Data.get_entry("stats", stat).get("name", stat)
+		var detail := "base %d · niveaux +%d · équipement +%d" % [
+			base.get(stat, 0), leveled.get(stat, 0) - base.get(stat, 0),
+			total[stat] - leveled.get(stat, 0)
+		]
+		_add_line("%s %d   (%s)" % [stat_name, total[stat], detail])
+	_add_header("Effets actifs")
+	var procs := Gear.proc_totals(GameState.worn_items())
+	var effects: PackedStringArray = []
+	for effect_id: String in procs:
+		effects.append(ItemText.effect_text(effect_id, procs[effect_id]))
+	if effects.is_empty():
+		effects.append("Aucun (forge des objets de rang Rare ou plus).")
+	_add_line(" · ".join(effects))
+	_add_header("Panoplies")
+	var sets := ItemText.sets_text(GameState.worn_items())
+	_add_line(sets if sets != "" else "Aucune pièce de panoplie portée.")
+	_add_track("forge", GameState.forge_level, GameState.forge_xp)
+	_add_line("Chance en plus de monter le rang d'un objet : +%d %%" % roundi(
+		GameState.rank_bonus() * 100
+	))
+	_add_header("Carnet")
+	_add_line("Objets forgés : %d · Monstres vaincus : %d" % [
+		GameState.crafted_count, GameState.monsters_defeated
+	])
+	TouchScroll.pass_through(%Scroll)
+
+
+## Titre « Héros — niveau 3 », barre d'XP et « 25 / 52 XP ».
+func _add_track(track_id: String, level: int, xp: int) -> void:
+	var track := Data.get_entry("progression", track_id)
+	_add_header("%s — niveau %d" % [track.name, level])
+	var needed := Progress.xp_needed(track, level)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size.y = 22
+	bar.show_percentage = false
+	bar.max_value = needed
+	bar.value = xp
+	bar.add_theme_stylebox_override("background", _bar_style(Color(0.2, 0.17, 0.15)))
+	bar.add_theme_stylebox_override("fill", _bar_style(XP_COLORS.get(track_id, HEADER)))
+	%Sheet.add_child(bar)
+	if level >= int(track.max_level):
+		_add_line("Niveau maximum")
+	else:
+		_add_line("%d / %d XP" % [xp, needed])
+
+
+func _bar_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(6)
+	return style
+
+
+func _add_header(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", HEADER)
+	label.add_theme_font_size_override("font_size", 24)
+	%Sheet.add_child(label)
+
+
+func _add_line(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 18)
+	%Sheet.add_child(label)
 
 
 func _place_slots() -> void:

@@ -66,7 +66,7 @@ func next_room() -> void:
 	if room < total_rooms():
 		monster_id = dungeon.monsters[_rng.randi_range(0, dungeon.monsters.size() - 1)]
 	combat = Combat.new(
-		Data.get_entry("hero", "base"), GameState.worn_items(), hero_hp,
+		GameState.base_stats(), GameState.worn_items(), hero_hp,
 		Data.get_entry("monsters", monster_id), _rng, weapon_spells()
 	)
 	%DuelView.combat = combat
@@ -161,6 +161,7 @@ func _after_action() -> void:
 		_looted = true
 		_end_lock = END_LOCK
 		if combat.hero_won():
+			_gain_xp()
 			var drops := Loot.roll(combat.monster.loot, _rng)
 			Loot.merge(run_loot, drops)
 			combat.messages.append("Butin : " + Loot.describe(drops))
@@ -168,6 +169,17 @@ func _after_action() -> void:
 			run_loot.clear()
 			combat.messages.append("Tu rentres à la forge, les mains vides.")
 	_refresh()
+
+
+## XP du monstre vaincu ; un niveau gagné rend aussi les PV en plus.
+func _gain_xp() -> void:
+	var level_before := GameState.hero_level
+	var hp_before := int(GameState.hero_stats().hp)
+	combat.messages.append("+%d XP" % GameState.note_victory(combat.monster))
+	if GameState.hero_level > level_before:
+		hero_hp += int(GameState.hero_stats().hp) - hp_before
+		combat.hero_hp = hero_hp
+		combat.messages.append("Niveau %d !" % GameState.hero_level)
 
 
 func _owned_potion() -> String:

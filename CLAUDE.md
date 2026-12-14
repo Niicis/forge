@@ -50,6 +50,12 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
   des objets). `Craft.enchant()` après `Craft.craft()` dans la forge ; `Gear` (stats en plus, effets « proc »,
   paliers de panoplie) lu par `Combat`. Fonte d'un objet brisé : `GameState.melt()` / `Craft.melt_return()`.
   Les classes appelées par un script `-s` (simulation) passent par `Gear.db()` au lieu du nom `Data`.
+- Niveaux (héros et forgeron) : `data/progression.json` (`Progress.xp_needed()` / `add()`), XP des monstres = champ
+  `xp` de `monsters.json` (`GameState.note_victory()`), XP de forge = `GameState.note_craft()` ; `GameState.base_stats()`
+  = base + gains de niveau (à utiliser pour tout nouveau combat), `rank_bonus()` → `Craft.enchant()`. Fiche :
+  onglet « Personnage » de l'inventaire (`show_sheet()`).
+- Listes qui défilent au doigt : `TouchScroll.pass_through(scroll)` après avoir rempli la liste (sinon un bouton
+  ou un `Control` retient le glissement et seule la barre fait défiler).
 - Sauvegarde : `GameState.save()` → `user://sauvegarde.json` (`SAVE_VERSION`, `to_dict()` / `from_dict()`), appelée après
   un craft, un changement d'équipement et au retour de donjon ; jamais quand le jeu est lancé par `-s` (tests, captures).
 - Guide des actions (bouton du menu) : `data/guide.json` (une section `title` + `text` par entrée, dans l'ordre du

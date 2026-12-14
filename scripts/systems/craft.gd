@@ -88,12 +88,16 @@ static func craft(
 
 
 ## Donne un rang et des effets à un objet qui vient d'être forgé (stats × multiplicateur du rang).
+## `rank_bonus` : chance en plus de monter (niveau de forgeron, voir GameState.rank_bonus()).
 static func enchant(
-	crafted: Dictionary, recipe: Dictionary, quality_mult: float, rng: RandomNumberGenerator
+	crafted: Dictionary, recipe: Dictionary, quality_mult: float, rng: RandomNumberGenerator,
+	rank_bonus: float = 0.0
 ) -> void:
 	var ranks: Dictionary = Gear.db().get_table("ranks")
 	var rank_ids: Array = ranks.keys()
-	var index := roll_rank(base_rank(recipe, rank_ids), quality_mult, rank_ids.size(), rng)
+	var index := roll_rank(
+		base_rank(recipe, rank_ids), quality_mult, rank_ids.size(), rng, rank_bonus
+	)
 	var rank: Dictionary = ranks[rank_ids[index]]
 	crafted.rank = rank_ids[index]
 	for stat: String in crafted.stats:
@@ -115,9 +119,11 @@ static func base_rank(recipe: Dictionary, rank_ids: Array) -> int:
 
 
 static func roll_rank(
-	base: int, quality_mult: float, rank_count: int, rng: RandomNumberGenerator
+	base: int, quality_mult: float, rank_count: int, rng: RandomNumberGenerator,
+	bonus: float = 0.0
 ) -> int:
 	var chance := clampf((quality_mult - RANK_UP_START) * RANK_UP_PER_QUALITY, 0.0, RANK_UP_MAX)
+	chance += bonus
 	var index := base
 	for i in MAX_RANK_UPS:
 		if chance > 0.0 and rng.randf() < chance:
