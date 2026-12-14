@@ -11,7 +11,12 @@ const GUIDE_SCENE := "res://scenes/guide/guide.tscn"
 
 func _ready() -> void:
 	if Data.errors.is_empty():
-		status_label.text = "%d matériaux chargés" % Data.get_table("materials").size()
+		status_label.text = "Nouvelle partie"
+		if GameState.loaded_from_save:
+			var count := GameState.inventory.items.size()
+			status_label.text = "Partie reprise : héros niveau %d, %d objet%s" % [
+				GameState.hero_level, count, "s" if count > 1 else ""
+			]
 	else:
 		status_label.text = "Erreur dans les données :\n" + "\n".join(Data.errors)
 		status_label.modulate = Color.TOMATO

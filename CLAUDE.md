@@ -56,7 +56,8 @@ RPG 2D où le joueur est forgeron : il chasse des matériaux en donjon, forge à
   onglet « Personnage » de l'inventaire (`show_sheet()`).
 - Listes qui défilent au doigt : `TouchScroll.pass_through(scroll)` après avoir rempli la liste (sinon un bouton
   ou un `Control` retient le glissement et seule la barre fait défiler).
-- Sauvegarde : `GameState.save()` → `user://sauvegarde.json` (`SAVE_VERSION`, `to_dict()` / `from_dict()`), appelée après
+- Sauvegarde : `GameState.save()` → `user://sauvegarde.json` + copie dans le `localStorage` sur le web (`WEB_KEY`,
+  la plus récente selon `saved_at` est reprise) (`SAVE_VERSION`, `to_dict()` / `from_dict()`), appelée après
   un craft, un changement d'équipement et au retour de donjon ; jamais quand le jeu est lancé par `-s` (tests, captures).
 - Guide des actions (bouton du menu) : `data/guide.json` (une section `title` + `text` par entrée, dans l'ordre du
   fichier) ; à tenir à jour quand une action, un écran ou une règle visible change.

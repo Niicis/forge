@@ -73,6 +73,6 @@
 	},
 	"save": {
 		"title": "Sauvegarde",
-		"text": "La partie est sauvegardée toute seule après chaque objet forgé, chaque changement d'équipement et chaque retour de donjon. Une expédition en cours n'est pas sauvegardée."
+		"text": "La partie est sauvegardée toute seule après chaque objet forgé, chaque changement d'équipement et chaque retour de donjon. Une expédition en cours n'est pas sauvegardée. Au lancement, le menu affiche « Partie reprise » quand ta partie a été retrouvée. En navigation privée, le navigateur efface tout en fermant l'onglet."
 	}
 }

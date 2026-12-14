@@ -7,6 +7,10 @@ extends Node
 ## par un script (-s : tests, captures, simulation) pour ne pas toucher à la vraie partie.
 
 const SAVE_PATH := "user://sauvegarde.json"
+## Sur le web, une 2e copie va dans le localStorage du navigateur : écrite tout de suite,
+## alors que user:// (IndexedDB) s'écrit un peu plus tard et a pu se perdre sur iPhone.
+## Au lancement, on reprend la plus récente des deux (champ `saved_at`).
+const WEB_KEY := "forge_sauvegarde"
 const SAVE_VERSION := 1
 
 ## "" = pas de sauvegarde.
@@ -16,6 +20,7 @@ var inventory := Inventory.new()
 ## (le même Dictionary que dans l'inventaire).
 var equipment: Dictionary = {}
 var current_dungeon := ""
+var loaded_from_save := false  ## la partie a été reprise d'une sauvegarde (affiché au menu)
 ## Niveaux (data/progression.json) : héros (XP des monstres) et forgeron (XP des crafts).
 var hero_level := 1
 var hero_xp := 0
@@ -29,11 +34,13 @@ func _ready() -> void:
 	var args := OS.get_cmdline_args()
 	if "-s" in args or "--script" in args:
 		save_path = ""
-	if save_path != "" and FileAccess.file_exists(save_path):
-		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-		if saved is Dictionary and from_dict(saved):
+	if save_path != "":
+		var saved := _read_saved()
+		if not saved.is_empty() and from_dict(saved):
+			loaded_from_save = true
 			return
-		push_warning("Sauvegarde illisible, nouvelle partie.")
+		if not saved.is_empty():
+			push_warning("Sauvegarde illisible, nouvelle partie.")
 	var start := Data.get_table("starting_inventory")
 	for material_id: String in start:
 		inventory.add_material(material_id, int(start[material_id].count))
@@ -42,11 +49,38 @@ func _ready() -> void:
 func save() -> void:
 	if save_path == "":
 		return
+	var saved := to_dict()
+	saved.saved_at = Time.get_unix_time_from_system()
+	var text := JSON.stringify(saved)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try { localStorage.setItem(%s, %s) } catch (e) {}" % [
+			JSON.stringify(WEB_KEY), JSON.stringify(text)
+		], true)
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("Sauvegarde impossible : %s" % error_string(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify(to_dict()))
+	file.store_string(text)
+
+
+## La plus récente des sauvegardes trouvées (fichier, localStorage), {} s'il n'y en a pas.
+func _read_saved() -> Dictionary:
+	var texts: PackedStringArray = []
+	if FileAccess.file_exists(save_path):
+		texts.append(FileAccess.get_file_as_string(save_path))
+	if OS.has_feature("web"):
+		var stored: Variant = JavaScriptBridge.eval(
+			"(function () { try { return localStorage.getItem(%s) || '' } catch (e) { return '' } })()"
+			% JSON.stringify(WEB_KEY), true
+		)
+		if stored is String:
+			texts.append(stored)
+	var best := {}
+	for text in texts:
+		var parsed: Variant = JSON.parse_string(text) if text != "" else null
+		if parsed is Dictionary and float(parsed.get("saved_at", 0)) >= float(best.get("saved_at", -1)):
+			best = parsed
+	return best
 
 
 ## Équipement noté par la place de l'objet dans la liste (c'est le même Dictionary).
